@@ -640,7 +640,15 @@ overrides:
   # reached GitHub's global database on 2026-11-23 (`< 26.3.4`): a fresh resolve without this entry lands on
   # compodoc's 26.3.3 and `pnpm audit` reports it, with the entry the audit is clean. GHSA-5jr9-983r-c8x4 and
   # GHSA-q76c-gcvw-89x9 are still repository advisories only. compodoc 2.0.0 is still the newest release.
-  'i18next@>=26.0.0 <26.4.4': 26.4.4
+  # 2026-11-30 (nest-server 12.12.1): raised 26.4.4 -> 26.7.2, key with it. Still load-bearing: a fresh resolve
+  # without the entry lands on compodoc's exact 26.3.3 (GHSA-6jcc-5g8w-32mx). No new advisory covers 26.4.4, but
+  # the oldest-that-clears target made the key a pin three minors back: a generated project that hoists this
+  # file and asks `^26` was held on 26.4.4. 26.7.2 (published 2026-11-05) is the newest 26.x; 26.4.5 to 26.7.2
+  # are fix-only releases (interpolation no longer re-reads placeholders inside inserted values, nested lookups
+  # no longer reach prototype methods, 26.7.0 adds debug-only v27 warnings). GHSA-q76c-gcvw-89x9 (`< 27.1.3`)
+  # still covers it: fixed only in the new major, same assessment as above. compodoc 2.0.0 renders its docs
+  # with 26.7.2 (verified with `compodoc -p tsconfig.json`).
+  'i18next@>=26.0.0 <26.7.2': 26.7.2
 
   # REMOVED 2026-10-24: 'postcss@<8.5.30': 8.5.30 (GHSA-r28c-9q8g-f849 floor, dev/test only via
   # vitest > vite > postcss; raised in lockstep with nest-server, which dropped it in 12.0.0).
