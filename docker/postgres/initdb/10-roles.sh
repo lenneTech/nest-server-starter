@@ -2,7 +2,9 @@
 # Roles and databases of the PostgreSQL service (docker-compose.yml, profile `postgres`).
 #
 # The image runs this once, when it initialises an EMPTY data directory (`/docker-entrypoint-initdb.d`). Changing a
-# value below therefore changes nothing on an existing volume: `docker compose --profile postgres down -v` drops it.
+# value below therefore changes nothing on an existing volume. Locally every project shares one volume
+# (docker-compose.yml, project `lt-postgres`): `docker compose --profile postgres down -v` drops it with the databases
+# of all of them.
 #
 # Two roles, the separation nest-server expects in every environment (nest-server migration guide 12.0.x → 12.1.x,
 # §3):

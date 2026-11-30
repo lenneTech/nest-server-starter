@@ -163,13 +163,20 @@ beside it), a local env drops a `NSC__MONGOOSE__URI` from the shell (`lt dev up`
 there is no GridFS, and the derived `filesystem` driver would keep uploads in the container. `lt dev up` (lt CLI >= 1.61.0) recognises the variant: the base stack keeps the database of
 the `local` env, every ticket and test stack gets a database of its own, created as the owner role.
 `POSTGRES_APP_DATABASES` in `docker-compose.yml` has to equal `dbName` of the `local` block (the lt CLI
-does not rename it yet). Two roles, always:
+does not rename it yet). The local PostgreSQL is one server per machine for every lt project (compose project
+`lt-postgres`, like the one mongod): only the first start on an empty volume creates the roles and its database, a
+further project gets its own from `lt dev up` or creates it once (block below), and `down -v` drops the local
+databases of every project. A server started from a file without `name:` (the starter 12.12.0) keeps 5433 under a
+compose project of its own, so `up` fails with `port is already allocated`: run
+`docker compose --profile postgres down` once in the folder it was started from, then `up` again. Two roles, always:
 the owner owns the tables and runs the boot's schema evolution and the migrations; the application role owns nothing
 and has neither SUPERUSER nor BYPASSRLS (`docker/postgres/initdb/10-roles.sh`). New SQL migrations:
 `pnpm run migrate:create:sql <name>`. MySQL / MariaDB are not part of the template.
 
 ```bash
-docker compose --profile postgres up -d
+docker compose --profile postgres up -d --no-recreate   # leaves a server another project started running
+# once, when this project's local database is missing (dbName of the `local` block):
+docker compose --profile postgres exec postgres createdb -U nest_owner <dbName>
 NSC__DATABASE__SQL_ENGINE=typeorm pnpm run check   # what the CI job `postgres` runs
 ```
 

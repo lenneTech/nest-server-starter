@@ -119,14 +119,24 @@ the same services, controllers, resolvers and tests run on both databases.
 Locally:
 
 ```bash
-docker compose --profile postgres up -d          # PostgreSQL 18 on 127.0.0.1:5433, roles and local database
+docker compose --profile postgres up -d --no-recreate   # PostgreSQL 18 on 127.0.0.1:5433, shared by every project
 NSC__DATABASE__SQL_ENGINE=typeorm pnpm start
 NSC__DATABASE__SQL_ENGINE=typeorm pnpm run test:e2e
 ```
 
-`POSTGRES_APP_DATABASES` in `docker-compose.yml` names the database of the `local` env and has to equal `dbName` of
-the `local` block in `src/config.env.ts`. A project created from this starter sets its own name there before the
-first start.
+Like mongod on 27017, this is one server per machine: every lt project uses the same container and volume (compose
+project `lt-postgres`), each with databases of its own. `POSTGRES_APP_DATABASES` in `docker-compose.yml` names the
+database of the `local` env and has to equal `dbName` of the `local` block in `src/config.env.ts`; a project created
+from this starter sets its own name there. Only the first start on this machine creates it. Every further project
+gets its database from `lt dev up` (lt CLI >= 1.61.0), or creates it once by hand:
+`docker compose --profile postgres exec postgres createdb -U nest_owner <dbName>`. Started from a further project,
+`docker compose --profile postgres up -d --no-recreate` leaves a running server alone; a plain `up` recreates the
+container from that project's file (the data stay). `down -v` drops the local databases of all projects.
+
+A server started from a copy of `docker-compose.yml` without `name:` (the starter 12.12.0 and projects created from
+it) runs under a compose project of its own and keeps 5433, so `up` fails with `port is already allocated`. Stop it
+once in the folder it was started from (`docker compose --profile postgres down`), then start the shared one. Its
+databases stay in that project's old volume: a project then gets its local database on the shared server as above.
 
 With PostgreSQL configured, the local environments connect to no MongoDB at all, also when the shell exports
 `NSC__MONGOOSE__URI` (as `lt dev up` does). `lt dev up` (lt CLI >= 1.61.0) gives every ticket and test stack a

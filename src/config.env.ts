@@ -208,9 +208,10 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  *
  *   const PROJECT_SQL_ENGINE: DatabaseSqlEngine | undefined = 'typeorm';
  *
- * - **local, e2e, ci** then run on the PostgreSQL of docker-compose.yml (`docker compose --profile postgres up -d`) with
- *   the public dummy roles of LOCAL_POSTGRES below, and connect to no MongoDB (a NSC__MONGOOSE__URI from the shell, as
- *   `lt dev up` exports it, is dropped there unless `database.models` routes a model to it).
+ * - **local, e2e, ci** then run on the PostgreSQL of docker-compose.yml, one server for every project on the machine
+ *   (`docker compose --profile postgres up -d --no-recreate`), with the public dummy roles of LOCAL_POSTGRES below, and
+ *   connect to no MongoDB (a NSC__MONGOOSE__URI from the shell, as `lt dev up` exports it, is dropped there unless
+ *   `database.models` routes a model to it).
  * - **Deployed envs** read the URLs from NSC__DATABASE__URL (application role) and NSC__DATABASE__OWNER_URL (owner
  *   role); both become required, NSC__MONGOOSE__URI no longer (REQUIRED_DEPLOYED_ENV_VARS). So does a file store,
  *   NSC__FILE__STORAGE or an S3 bucket: without MongoDB there is no GridFS, and the derived `filesystem` driver would
