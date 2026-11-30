@@ -121,7 +121,8 @@ auditConfig:
   #   GHSA-3g3m-2fjr-6pw4: 'rimraf@6.1.3 cannot use 14.0.2'
   ignoreGhsas:
     # ACTIVE since 2026-11-01 (owner decision, mirroring nest-server's entries of 2026-10-31, DEV-3899),
-    # re-verified 2026-11-09 with nest-server 12.8.5.
+    # re-verified 2026-11-09 with nest-server 12.8.5, and 2026-11-30 with nest-server 12.12.0 (nodemon 3.1.14
+    # and @swc/cli 0.8.2 still the newest releases; the production tree resolves only minimatch 11.0.9).
     # GHSA-g3hv-75wg-m249 (minimatch < 11.0.1, moderate, DoS through globparts amplification). The fix exists
     # only in the new major (minimatch 11.0.1, released 2026-10-27). @nestjs/cli 12.0.12 moved to minimatch 11,
     # and so did @ts-morph/common 0.29.1 (2026-11-16, `^11.0.1`; ts-morph 28.0.0 requests `~0.29.0`), which
@@ -332,7 +333,12 @@ overrides:
   # as an HTTP method) and GHSA-586x-c76g-h528 (TrieRouter matches a partial alternative of a constrained
   # parameter, bypassing `except()` middleware). None is in the global advisory database yet, so `pnpm audit`
   # stays green on 4.13.22. Raise key and target to 4.13.23 in the first run after 2026-11-27 21:23 UTC.
-  'hono@>=4.0.0 <4.13.22': 4.13.22
+  # 2026-11-30 (nest-server 12.12.0): raised 4.13.22 -> 4.13.23, key with it. The SECURITY raise scheduled
+  # above: 4.13.23 closes GHSA-mhwf-w6q6-q58w, GHSA-656w-x92q-369m and GHSA-586x-c76g-h528 (all medium,
+  # repository advisories of 2026-11-26, still not in the global database, so `pnpm audit` stayed green on
+  # 4.13.22). The SDK's `^4.11.4` intersected `<4.13.22`, so the entry pinned the production tree there; a
+  # fresh resolve without the block lands on 4.13.23. 4.13.23 is the newest 4.x.
+  'hono@>=4.0.0 <4.13.23': 4.13.23
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
   # added 2026-10-06). @nestjs/graphql 14.1.0 pins the patched 12.1.0 itself, so the entry changed
@@ -461,34 +467,17 @@ overrides:
   # count their elements against `arrayLimit`), the newest 6.x.
   'qs@<6.17.1': 6.17.1
 
-  # Security: Memory exhaustion DoS + uninitialized memory disclosure in ws
-  # >=8.0.0 <8.21.0 (GHSA-96hv-2xvq-fx4p). Transitive via @nestjs/graphql>graphql-ws>ws
-  # and @nestjs/graphql>ws.
-  # THE TARGET MUST EQUAL THE ws VERSION @lenne.tech/nest-server DECLARES (8.21.3 today,
-  # as an ordinary dependency). Under the hoisted linker a LOWER target does not leave
-  # you one patch behind — it puts a SECOND, older ws copy in the tree next to the
-  # declared one. Raised 8.21.0 -> 8.21.3 on 2026-08-22; the upper bound moves with it
-  # so the declared 8.21.3 itself is never matched. Move both when the framework moves.
-  # 2026-10-24: raised to 8.22.0, key with it, ahead of nest-server 12.0.0 (which declares
-  # 8.22.0, the version @nestjs/graphql 14.0.3 pins). pnpm rewrites graphql-ws's `ws` peer
-  # range to the override target, so a target left on 8.21.3 makes `pnpm peers check` report
-  # `unmet peer ws` against 12.0.0. Until the framework bump, this also lifts 11.43.x's
-  # declared 8.21.3 — one 8.22.0 copy in both states.
-  # 2026-11-09: raised to 8.22.1, key with it, with nest-server 12.8.4, which declares 8.22.1.
-  # 2026-11-14: raised to 8.23.0, key with it, with nest-server 12.9.4, which declares 8.23.0.
-  # GHSA-37g9-w4hg-h9qr (high): unauthenticated memory-exhaustion DoS through the GraphQL
-  # WebSocket (flooded pings, buffered pongs), patched in 8.23.0. @nestjs/graphql 14.2.1
-  # exact-pins ws 8.22.1, which the old `<8.22.1` key never matched, so raising only the
-  # target would have kept the vulnerable copy. Remove once @nestjs/graphql pins ws >= 8.23.0.
-  'ws@>=8.0.0 <8.23.0': '8.23.0'
-  # The 7.x line (deprecated subscriptions-transport-ws>ws) stays on 7.x — patched
+  # Security: ws 7.x (deprecated subscriptions-transport-ws>ws) stays on the patched 7.x
   # release, raised 7.5.11 -> 7.5.13 on 2026-08-22 (latest 7.x).
   # 2026-11-09: no 7.x path left in this tree (check:overrides reports it UNUSED). Kept as a pre-emptive
   # floor for generated projects: a GraphQL project that adds subscriptions-transport-ws pulls ws 7.x
   # straight back in, and lands on the patched release instead of reopening the advisory.
-  # 2026-11-14: raised 7.5.13 -> 7.5.14, key with it. GHSA-37g9-w4hg-h9qr (high, see the 8.x entry)
-  # also covers `>= 7.0.0 < 7.5.14`, so the old target was itself vulnerable. 7.5.14 (published
-  # 2026-11-12) is the newest 7.x.
+  # 2026-11-14: raised 7.5.13 -> 7.5.14, key with it. GHSA-37g9-w4hg-h9qr (high: unauthenticated
+  # memory-exhaustion DoS through flooded pings and buffered pongs) covers `>= 7.0.0 < 7.5.14`, so the old
+  # target was itself vulnerable. 7.5.14 (published 2026-11-12) is the newest 7.x.
+  # 2026-11-30 (nest-server 12.12.0): the 8.x entry ('ws@>=8.0.0 <8.23.0': '8.23.0') is gone.
+  # @nestjs/graphql 14.2.2 pins ws 8.23.0 itself, which clears GHSA-37g9-w4hg-h9qr on the GraphQL
+  # WebSocket (migration guide 12.11.x -> 12.12.x §4); `pnpm why ws` lists a single ws@8.23.0 without it.
   'ws@>=7.0.0 <7.5.14': 7.5.14
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
@@ -844,7 +833,11 @@ overrides:
   # 2026-11-10 (nest-server 12.8.7): raised 10.7.5 -> 10.7.6, key with it. Same reasoning: express-rate-limit
   # 8.7.4 still requests `^10.2.0`, which intersected `<10.7.5`, and a fresh resolve without the block lands
   # on 10.7.6 (published 2026-11-03). No new advisory (the newest, GHSA-rxp7-6hxx-x8q5, is fixed in 10.7.4).
-  'ip-address@<10.7.6': 10.7.6
+  # 2026-11-30 (nest-server 12.12.0): raised 10.7.6 -> 10.7.7, key with it. Pure hold-back, no new advisory:
+  # express-rate-limit 8.7.5 still requests `^10.2.0`, which intersected `<10.7.6`, and a fresh resolve without
+  # the block lands on 10.7.7 (published 2026-11-28 00:20 UTC, past the release-age gate; `getType()` labels the
+  # IPv4-translated and reserved ranges). 10.7.7 is the newest 10.x.
+  'ip-address@<10.7.7': 10.7.7
 
   # Security: TWO advisories on the 3.x line, and the target must be the LATER of
   # the two — a 3.3.17 target closes the first and leaves the second wide open.

@@ -145,6 +145,31 @@ const PROJECT_BODY_PARSER: IServerOptions['bodyParser'] = undefined;
 const PROJECT_TUS: IServerOptions['tus'] = undefined;
 
 /*
+ * Opt-in features of nest-server 12.12.0. All three are OFF while unset: no guard, no table or collection, no
+ * route, no work per request. Switch one on by adding its key to `localConfig()` and `deployedConfig()` (a shared
+ * constant like PROJECT_TUS keeps the two alike), or per deployment from the environment (.env.example).
+ *
+ *   // Rate limit for the project's own routes. Only routes carrying `@Throttle()` are limited (import it from
+ *   // '@lenne.tech/nest-server' and never register ThrottlerModule yourself); over the limit they answer 429 with
+ *   // Retry-After. 'database' counts in the table `throttler_counters` / collection `throttlerCounters`, exact
+ *   // across replicas without Redis; without `storage` it counts in memory, or in Redis when `redis` is set.
+ *   throttler: { storage: 'database' },
+ *
+ *   // Who created, changed or deleted which record, and which fields a change touched: field names only, never
+ *   // a value. Covers the models listed here or marked `@Audited()`, and only writes through CrudService.
+ *   // GET /audit-log for administrators; entries older than `retentionDays` (365) are removed.
+ *   auditLog: { models: ['User'], retentionDays: 365 },
+ *
+ *   // Every mail of EmailService, verification and password reset included, is stored first and delivered from
+ *   // the store by exactly one replica, retried up to 10 times (30 s doubling to 1 h). sendMail() then answers
+ *   // once the mail is stored; GET /mail-outbox lists failed mails for administrators.
+ *   mailOutbox: {},
+ *
+ * With `throttler` on, set `trustProxy` behind a reverse proxy (deployedConfig(), NSC__TRUST_PROXY): otherwise every
+ * client counts as the proxy and all share its bucket. Details: nest-server migration-guides/12.11.x-to-12.12.x.md.
+ */
+
+/*
  * FROM nest-server 11.35.0 ON, the rule in `FileService.checkRights()` is also available as a
  * DECLARATION — add `access` to PROJECT_FILE and you can delete the override:
  *
@@ -637,8 +662,9 @@ function deployedConfig(
     // Set it as soon as ANYTHING in the deployment keys on `request.ip` behind a reverse proxy
     // (Caddy, nginx, a Kubernetes ingress, a cloud LB) — without this it resolves to the PROXY
     // for every request, so every client shares one bucket and the limit throttles all of them
-    // at once. That covers the framework limiters `auth.rateLimit` / `betterAuth.rateLimit`, and
-    // equally a limiter the project writes itself in one of its own controllers.
+    // at once. That covers the framework limiters `auth.rateLimit` / `betterAuth.rateLimit` and,
+    // from nest-server 12.12.0, `throttler` (see the opt-in features at the top), and equally a
+    // limiter the project writes itself in one of its own controllers.
     //
     // The boot warning only covers the first kind: it fires when a FRAMEWORK limiter is on and
     // the value is unset, because that is all the framework can see. A project whose only
