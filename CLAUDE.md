@@ -159,8 +159,10 @@ second copy of the code:
 With PostgreSQL configured, `localConfig()` sets no `mongoose` block (a configured `mongoose` would connect a MongoDB
 beside it), a local env drops a `NSC__MONGOOSE__URI` from the shell (`lt dev up` exports one; kept only when
 `database.models` routes a model to `mongoose`), and the deployed envs require the two database URLs instead of
-`NSC__MONGOOSE__URI`. `lt dev up` does not recognise the variant yet, so every stack runs on the database of the
-`local` env. `POSTGRES_APP_DATABASES` in `docker-compose.yml` has to equal `dbName` of the `local` block (the lt CLI
+`NSC__MONGOOSE__URI`, plus a file store (`NSC__FILE__STORAGE` on a mounted volume, or an S3 bucket): without MongoDB
+there is no GridFS, and the derived `filesystem` driver would keep uploads in the container. `lt dev up` (lt CLI >= 1.61.0) recognises the variant: the base stack keeps the database of
+the `local` env, every ticket and test stack gets a database of its own, created as the owner role.
+`POSTGRES_APP_DATABASES` in `docker-compose.yml` has to equal `dbName` of the `local` block (the lt CLI
 does not rename it yet). Two roles, always:
 the owner owns the tables and runs the boot's schema evolution and the migrations; the application role owns nothing
 and has neither SUPERUSER nor BYPASSRLS (`docker/postgres/initdb/10-roles.sh`). New SQL migrations:
@@ -178,7 +180,9 @@ stay database-neutral: models through `CorePersistenceModule.forFeature()`, data
 store, no `getNativeCollection()` in shared code paths.
 
 **CI and releases:** `.github/workflows/test.yml` runs `check` twice, job `check` on MongoDB and job `postgres` on
-PostgreSQL (without any MongoDB). A change ships only when both are green.
+PostgreSQL (without any MongoDB). Job `postgres` then runs the unit tests once more with `PROJECT_SQL_ENGINE =
+'typeorm'` written into `src/config.env.ts`, the way a project switches: `config.env.spec.ts` removes every `NSC__*`
+var, so only the constant puts its deployed cases on PostgreSQL. A change ships only when both jobs are green.
 
 ## Tooling
 
@@ -289,7 +293,7 @@ First run in a fresh project: just `lt dev init` then `lt dev up`. (`lt dev migr
 - `BIND_ADDRESS` — bind hostname (default: 0.0.0.0)
 - `BASE_URL` / `APP_URL` (also `NSC__BASE_URL` / `NSC__APP_URL`) — drive Better Auth `trustedOrigins` and `crossSubDomainCookies` automatically
 - `NSC__MONGOOSE__URI` — MongoDB connection string (DB name comes from `lt.config.json` `dbName`)
-- `DATABASE_URL` — Postgres convenience URL (for Postgres-based projects)
+- `NSC__DATABASE__URL` / `NSC__DATABASE__OWNER_URL` — on PostgreSQL the stack's own database (lt CLI >= 1.61.0); nest-server never reads `DATABASE_URL`
 - `SMTP_HOST` / `SMTP_PORT` — optional mail relay overrides
 
 Without `lt dev up`, the starter falls back to the hardcoded defaults (port 3000, `mongodb://127.0.0.1/<dbName>`). All env vars are optional — the starter runs without any of them set.
@@ -330,13 +334,17 @@ the "where to change what" guide. Quick map:
 
 1. Add an entry to `REQUIRED_DEPLOYED_ENV_VARS` (one line: `{ check, envVar }`).
 2. Add the `NSC__*` line to `.env.example`.
-3. Add a public dummy value for it to `COMPLETE` in `src/config.env.spec.ts`. The test
+3. Add a public dummy value for it to `WITHOUT_DATABASE` in `src/config.env.spec.ts`. The test
    "covers every unconditional requirement" stays red until you do; then `pnpm test` confirms that
    `develop`/`test`/`production` refuse to start without the var, name it in the error, and start
    once it is set. `COMPLETE` holds what a deployment WITHOUT opt-ins needs: every entry without a
-   `condition`, and every one whose condition holds for an empty configuration (`NSC__MONGOOSE__URI`,
-   MongoDB being the default). Any other conditional entry is not in `COMPLETE`; cover its opt-in case
-   there (as the `PostgreSQL (database)` block does for the database URLs).
+   `condition`, and every one whose condition holds for the deployed baseline (`config.production`
+   before any env var). That is `WITHOUT_DATABASE` plus the database the spec reads from
+   `config.env.ts`: `MONGODB` (`NSC__MONGOOSE__URI`) by default, `POSTGRES` (both database URLs and the file store) with
+   `PROJECT_SQL_ENGINE` set, so the spec holds for both settings. Any other conditional entry is not in
+   `COMPLETE`; cover its opt-in case there (as the `PostgreSQL (database)` block does for the database
+   URLs on a MongoDB project). The spec never names a `dbName`: the lt CLI renames them in
+   `config.env.ts` only.
 
 ### Pipelines
 

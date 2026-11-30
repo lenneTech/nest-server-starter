@@ -17,12 +17,16 @@
 # (the suite creates one per run and worker) and end other roles' sessions (pg_signal_backend), so a test database can
 # be dropped while a crashed run still holds a connection. A deployment sets it to `false`: there the owner needs
 # neither, and the databases are the ones listed in POSTGRES_APP_DATABASES.
+#
+# The two passwords have no default: docker-compose.yml sets the public dummies of LOCAL_POSTGRES for development and
+# CI, and a deployment sets its own. With POSTGRES_TEST_RIGHTS=false the dummies are refused, so a deployment that
+# copied them from docker-compose.yml stops here instead of running with passwords anyone can read on GitHub.
 set -eu
 
 : "${POSTGRES_OWNER_USER:=nest_owner}"
-: "${POSTGRES_OWNER_PASSWORD:=nest-owner-secret}"
+: "${POSTGRES_OWNER_PASSWORD:?set POSTGRES_OWNER_PASSWORD (docker-compose.yml sets the local one)}"
 : "${POSTGRES_APP_USER:=nest_app}"
-: "${POSTGRES_APP_PASSWORD:=nest-app-secret}"
+: "${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD (docker-compose.yml sets the local one)}"
 # Space-separated: the databases to create, owned by the owner role. docker-compose.yml sets the database of the
 # `local` env here, which has to equal `dbName` of the `local` block in src/config.env.ts.
 : "${POSTGRES_APP_DATABASES:=nest-server-starter-local}"
@@ -36,6 +40,17 @@ case "$POSTGRES_TEST_RIGHTS" in
     exit 1
     ;;
 esac
+
+if [ "$POSTGRES_TEST_RIGHTS" = false ]; then
+  for password in "$POSTGRES_OWNER_PASSWORD" "$POSTGRES_APP_PASSWORD"; do
+    case "$password" in
+      nest-owner-secret | nest-app-secret)
+        echo "10-roles.sh: POSTGRES_TEST_RIGHTS=false is a deployment, which refuses the public dummy passwords of docker-compose.yml" >&2
+        exit 1
+        ;;
+    esac
+  done
+fi
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
   -v owner="$POSTGRES_OWNER_USER" -v owner_password="$POSTGRES_OWNER_PASSWORD" -v owner_createdb="$OWNER_CREATEDB" \

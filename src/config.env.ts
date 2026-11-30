@@ -187,7 +187,9 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  *   the public dummy roles of LOCAL_POSTGRES below, and connect to no MongoDB (a NSC__MONGOOSE__URI from the shell, as
  *   `lt dev up` exports it, is dropped there unless `database.models` routes a model to it).
  * - **Deployed envs** read the URLs from NSC__DATABASE__URL (application role) and NSC__DATABASE__OWNER_URL (owner
- *   role); both become required, NSC__MONGOOSE__URI no longer (REQUIRED_DEPLOYED_ENV_VARS).
+ *   role); both become required, NSC__MONGOOSE__URI no longer (REQUIRED_DEPLOYED_ENV_VARS). So does a file store,
+ *   NSC__FILE__STORAGE or an S3 bucket: without MongoDB there is no GridFS, and the derived `filesystem` driver would
+ *   keep uploads in the container.
  *
  * Without a code change, the env vars switch a single run or deployment: NSC__DATABASE__URL and
  * NSC__DATABASE__OWNER_URL name the databases, NSC__DATABASE__SQL_ENGINE alone puts the local envs on LOCAL_POSTGRES
@@ -195,6 +197,10 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  *
  * Per-model exceptions (`database.models`), several sources, MySQL / MariaDB: nest-server migration guide
  * 12.0.x → 12.1.x, §3 and §7. Moving existing MongoDB data is a data migration; nothing is copied by itself.
+ *
+ * The lt CLI reads this file as text to give `lt dev` and every ticket stack a database of its own: this constant,
+ * LOCAL_POSTGRES (`app`, `host`, `owner`) and `dbName` of the `local` block. Keep them literals under these names;
+ * renaming one changes the lt CLI as well (src/lib/dev-sql.ts there).
  */
 const PROJECT_SQL_ENGINE: DatabaseSqlEngine | undefined = undefined;
 
@@ -306,6 +312,15 @@ export const REQUIRED_DEPLOYED_ENV_VARS: RequiredEnvVar[] = [
     check: (c) => typeof c.database === 'object' && !!c.database.ownerUrl,
     condition: hasSqlDatabase,
     envVar: 'NSC__DATABASE__OWNER_URL',
+  },
+  // Uploaded files on PostgreSQL: GridFS needs MongoDB, so nest-server derives the `filesystem` driver, and in the
+  // container that is a directory the next deploy replaces together with every file in it. A deployment names its file
+  // store: NSC__FILE__STORAGE=filesystem with NSC__FILE__STORAGE_DIR on a mounted volume, or `s3` (NSC__S3__BUCKET
+  // alone also satisfies this, it makes `s3` the derived driver).
+  {
+    check: (c) => !!c.file?.storage || !!c.s3?.bucket,
+    condition: hasSqlDatabase,
+    envVar: 'NSC__FILE__STORAGE',
   },
   { check: (c) => !!getBetterAuthSecret(c), envVar: 'NSC__BETTER_AUTH__SECRET' },
   { check: (c) => isSmtpOptionsObject(c.email?.smtp) && !!c.email.smtp.host, envVar: 'NSC__EMAIL__SMTP__HOST' },
@@ -661,8 +676,9 @@ function deployedConfig(
     // Storage note: `file.storage` and `s3` are deliberately NOT set here. Unset,
     // the driver derives to GridFS (a database is configured, no `s3` block is) —
     // which is what this starter runs on. On PostgreSQL it derives to `filesystem`
-    // instead (`uploads/files`, pod-local: mount it as a volume or configure `s3`
-    // before running more than one replica). Configuring `s3.bucket` alone would make
+    // instead (`uploads/files`, pod-local), so a deployment there must name its store:
+    // REQUIRED_DEPLOYED_ENV_VARS asks for NSC__FILE__STORAGE (on a mounted volume) or
+    // an `s3` bucket. Configuring `s3.bucket` alone would make
     // S3 the derived driver and MOVE the bytes; `FileService` already forwards
     // `configService` + `s3Service` to `super()`, so that works instead of failing
     // the boot. See `.env.example` → "File storage" for the operator-facing knobs.

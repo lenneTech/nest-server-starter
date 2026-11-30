@@ -9,7 +9,8 @@
 #   docker compose --profile postgres down       # stop, keep the data
 #   docker compose --profile postgres down -v    # stop and drop the data; the next start initialises again
 #
-# For development and CI. A deployment compose can mount the same init script with POSTGRES_TEST_RIGHTS=false.
+# For development and CI. A deployment compose can mount the same init script with POSTGRES_TEST_RIGHTS=false and
+# passwords of its own: the script refuses the public dummies below there.
 # =====================================================================================================================
 services:
   postgres:

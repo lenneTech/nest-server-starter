@@ -129,8 +129,8 @@ the `local` block in `src/config.env.ts`. A project created from this starter se
 first start.
 
 With PostgreSQL configured, the local environments connect to no MongoDB at all, also when the shell exports
-`NSC__MONGOOSE__URI` (as `lt dev up` does). `lt dev up` does not recognise the PostgreSQL variant yet: every stack
-then runs on the database of the `local` env. The e2e suite creates a database per run and worker as the owner role
+`NSC__MONGOOSE__URI` (as `lt dev up` does). `lt dev up` (lt CLI >= 1.61.0) gives every ticket and test stack a
+database of its own; the base stack keeps the one of the `local` env. The e2e suite creates a database per run and worker as the owner role
 and drops it again, exactly as it does on MongoDB.
 
 Single models can stay in MongoDB: `database.models` lists them, with `NSC__MONGOOSE__URI` set beside it. The
@@ -144,8 +144,9 @@ commented `database` block in `deployedConfig()` of `src/config.env.ts` shows it
 | application | `NSC__DATABASE__URL` | Every request. Owns nothing, neither superuser nor `BYPASSRLS`, so row-level security binds it. The boot refuses a role that could get around it. |
 
 `docker/postgres/initdb/10-roles.sh` creates both, locally and in CI. For a deployment, run it with
-`POSTGRES_TEST_RIGHTS=false`: the owner then gets no `CREATEDB` and no `pg_signal_backend`, which only the e2e suite
-needs. `tests/postgres-roles.e2e-spec.ts` checks that the application role cannot bypass row-level security.
+`POSTGRES_TEST_RIGHTS=false` and passwords of your own in `POSTGRES_OWNER_PASSWORD` and `POSTGRES_APP_PASSWORD`: the
+owner then gets no `CREATEDB` and no `pg_signal_backend`, which only the e2e suite needs, and the script refuses the
+public dummy passwords of `docker-compose.yml`. `tests/postgres-roles.e2e-spec.ts` checks that the application role cannot bypass row-level security.
 
 The short form `database: 'postgres://…'` names only the application role. Without the owner, nest-server creates and
 evolves no table and the migrations have no role to run as, so the deployed envs refuse it and ask for
@@ -159,8 +160,9 @@ evolves no table and the migrations have no role to run as, so the deployed envs
   lives in the table `lt_migrations` instead of the collection `migrations` (`migrations-utils/database-url.js`).
   The schema itself needs no migration as long as nest-server can apply a change safely; it stops the boot with
   suggested statements when it cannot.
-- **File storage:** the derived driver is `filesystem` (`uploads/files`) instead of GridFS. That directory is pod-local:
-  mount it as a volume, or configure `s3` before running more than one replica.
+- **File storage:** the derived driver is `filesystem` (`uploads/files`) instead of GridFS. That directory is pod-local,
+  and in a container the next deploy replaces it, so a deployed env refuses to start until it names its store:
+  `NSC__FILE__STORAGE=filesystem` with `NSC__FILE__STORAGE_DIR` on a mounted volume, or `s3` (`NSC__S3__BUCKET`).
 - **Packages:** the starter declares both sets, `mongoose`, `@nestjs/mongoose` and `mongodb` as well as `pg` and
   `typeorm`, so either variant runs without an install step.
 

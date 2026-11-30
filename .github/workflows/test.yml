@@ -129,6 +129,17 @@ jobs:
           NSC__DATABASE__SQL_ENGINE: typeorm
         run: pnpm run check
 
+      # The switch as a project sets it: PROJECT_SQL_ENGINE in src/config.env.ts instead of the env var. Only the unit
+      # tests see a difference: src/config.env.spec.ts removes every NSC__* var, so the step above runs it on the
+      # MongoDB default. The local envs, which e2e and the server start use, are the same either way. The grep fails
+      # the step when the sed found nothing to replace, instead of passing on MongoDB unnoticed.
+      - name: Unit tests with PROJECT_SQL_ENGINE set
+        if: ${{ !cancelled() }}
+        run: |
+          sed -i "s/^const PROJECT_SQL_ENGINE: DatabaseSqlEngine | undefined = undefined;$/const PROJECT_SQL_ENGINE: DatabaseSqlEngine | undefined = 'typeorm';/" src/config.env.ts
+          grep -q "^const PROJECT_SQL_ENGINE: DatabaseSqlEngine | undefined = 'typeorm';$" src/config.env.ts
+          pnpm run vitest:unit
+
       - name: PostgreSQL log
         if: failure()
         run: docker compose --profile postgres logs postgres
