@@ -121,7 +121,8 @@ auditConfig:
   #   GHSA-3g3m-2fjr-6pw4: 'rimraf@6.1.3 cannot use 14.0.2'
   ignoreGhsas:
     # ACTIVE since 2026-11-01 (owner decision, mirroring nest-server's entries of 2026-10-31, DEV-3899),
-    # re-verified 2026-11-09 with nest-server 12.8.5.
+    # re-verified 2026-11-09 with nest-server 12.8.5, and 2026-11-30 with nest-server 12.12.0 (nodemon 3.1.14
+    # and @swc/cli 0.8.2 still the newest releases; the production tree resolves only minimatch 11.0.9).
     # GHSA-g3hv-75wg-m249 (minimatch < 11.0.1, moderate, DoS through globparts amplification). The fix exists
     # only in the new major (minimatch 11.0.1, released 2026-10-27). @nestjs/cli 12.0.12 moved to minimatch 11,
     # and so did @ts-morph/common 0.29.1 (2026-11-16, `^11.0.1`; ts-morph 28.0.0 requests `~0.29.0`), which
@@ -315,7 +316,29 @@ overrides:
   # intersected `<4.13.19`, so the entry held the production tree on 4.13.19 after 4.13.20 (published
   # 2026-11-22; cookie, compress-on-HEAD, client and JSX fixes) had cleared the release-age gate. 4.13.21
   # (published 2026-11-23 09:59 UTC) is still inside the gate; take it in the next run.
-  'hono@>=4.0.0 <4.13.20': 4.13.20
+  # 2026-11-24 (nest-server 12.11.1): raised 4.13.20 -> 4.13.21, key with it. Pure hold-back, no new
+  # advisory (the newest repository advisories, 2026-11-11, are fixed in 4.13.18): the SDK's `^4.11.4`
+  # intersected `<4.13.20`, and a fresh resolve without the block lands on 4.13.21 (published 2026-11-23
+  # 09:59 UTC, past the release-age gate; `hono/jwt` accepts only the canonical Base64URL signature,
+  # `hono/client` path params can no longer change the host). 4.13.21 is the newest 4.x.
+  # 2026-11-26 (nest-server 12.11.3): raised 4.13.21 -> 4.13.22, key with it. Pure hold-back, no new
+  # advisory (the newest repository advisories, 2026-11-11, are fixed in 4.13.18): the SDK's `^4.11.4`
+  # intersected `<4.13.21`, and a fresh resolve without the block lands on 4.13.22 (published 2026-11-25
+  # 00:06 UTC, past the release-age gate; a hardening release: the malformed-path guard of `mount()` stays
+  # in the built output, `parseBody()` skips `constructor.prototype` keys, `basicAuth()` refuses a
+  # non-string username or password at setup). 4.13.22 is the newest 4.x.
+  # 2026-11-27: NOT raised, release-age gate. 4.13.23 (published 2026-11-26 21:23 UTC) closes three medium
+  # repository advisories of 2026-11-26 that all cover 4.13.22: GHSA-mhwf-w6q6-q58w (`getPath()` drops the first
+  # path segment of a URL without scheme and host, Bun only), GHSA-656w-x92q-369m (TrieRouter treats `__proto__`
+  # as an HTTP method) and GHSA-586x-c76g-h528 (TrieRouter matches a partial alternative of a constrained
+  # parameter, bypassing `except()` middleware). None is in the global advisory database yet, so `pnpm audit`
+  # stays green on 4.13.22. Raise key and target to 4.13.23 in the first run after 2026-11-27 21:23 UTC.
+  # 2026-11-30 (nest-server 12.12.0): raised 4.13.22 -> 4.13.23, key with it. The SECURITY raise scheduled
+  # above: 4.13.23 closes GHSA-mhwf-w6q6-q58w, GHSA-656w-x92q-369m and GHSA-586x-c76g-h528 (all medium,
+  # repository advisories of 2026-11-26, still not in the global database, so `pnpm audit` stayed green on
+  # 4.13.22). The SDK's `^4.11.4` intersected `<4.13.22`, so the entry pinned the production tree there; a
+  # fresh resolve without the block lands on 4.13.23. 4.13.23 is the newest 4.x.
+  'hono@>=4.0.0 <4.13.23': 4.13.23
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
   # added 2026-10-06). @nestjs/graphql 14.1.0 pins the patched 12.1.0 itself, so the entry changed
@@ -444,34 +467,17 @@ overrides:
   # count their elements against `arrayLimit`), the newest 6.x.
   'qs@<6.17.1': 6.17.1
 
-  # Security: Memory exhaustion DoS + uninitialized memory disclosure in ws
-  # >=8.0.0 <8.21.0 (GHSA-96hv-2xvq-fx4p). Transitive via @nestjs/graphql>graphql-ws>ws
-  # and @nestjs/graphql>ws.
-  # THE TARGET MUST EQUAL THE ws VERSION @lenne.tech/nest-server DECLARES (8.21.3 today,
-  # as an ordinary dependency). Under the hoisted linker a LOWER target does not leave
-  # you one patch behind — it puts a SECOND, older ws copy in the tree next to the
-  # declared one. Raised 8.21.0 -> 8.21.3 on 2026-08-22; the upper bound moves with it
-  # so the declared 8.21.3 itself is never matched. Move both when the framework moves.
-  # 2026-10-24: raised to 8.22.0, key with it, ahead of nest-server 12.0.0 (which declares
-  # 8.22.0, the version @nestjs/graphql 14.0.3 pins). pnpm rewrites graphql-ws's `ws` peer
-  # range to the override target, so a target left on 8.21.3 makes `pnpm peers check` report
-  # `unmet peer ws` against 12.0.0. Until the framework bump, this also lifts 11.43.x's
-  # declared 8.21.3 — one 8.22.0 copy in both states.
-  # 2026-11-09: raised to 8.22.1, key with it, with nest-server 12.8.4, which declares 8.22.1.
-  # 2026-11-14: raised to 8.23.0, key with it, with nest-server 12.9.4, which declares 8.23.0.
-  # GHSA-37g9-w4hg-h9qr (high): unauthenticated memory-exhaustion DoS through the GraphQL
-  # WebSocket (flooded pings, buffered pongs), patched in 8.23.0. @nestjs/graphql 14.2.1
-  # exact-pins ws 8.22.1, which the old `<8.22.1` key never matched, so raising only the
-  # target would have kept the vulnerable copy. Remove once @nestjs/graphql pins ws >= 8.23.0.
-  'ws@>=8.0.0 <8.23.0': '8.23.0'
-  # The 7.x line (deprecated subscriptions-transport-ws>ws) stays on 7.x — patched
+  # Security: ws 7.x (deprecated subscriptions-transport-ws>ws) stays on the patched 7.x
   # release, raised 7.5.11 -> 7.5.13 on 2026-08-22 (latest 7.x).
   # 2026-11-09: no 7.x path left in this tree (check:overrides reports it UNUSED). Kept as a pre-emptive
   # floor for generated projects: a GraphQL project that adds subscriptions-transport-ws pulls ws 7.x
   # straight back in, and lands on the patched release instead of reopening the advisory.
-  # 2026-11-14: raised 7.5.13 -> 7.5.14, key with it. GHSA-37g9-w4hg-h9qr (high, see the 8.x entry)
-  # also covers `>= 7.0.0 < 7.5.14`, so the old target was itself vulnerable. 7.5.14 (published
-  # 2026-11-12) is the newest 7.x.
+  # 2026-11-14: raised 7.5.13 -> 7.5.14, key with it. GHSA-37g9-w4hg-h9qr (high: unauthenticated
+  # memory-exhaustion DoS through flooded pings and buffered pongs) covers `>= 7.0.0 < 7.5.14`, so the old
+  # target was itself vulnerable. 7.5.14 (published 2026-11-12) is the newest 7.x.
+  # 2026-11-30 (nest-server 12.12.0): the 8.x entry ('ws@>=8.0.0 <8.23.0': '8.23.0') is gone.
+  # @nestjs/graphql 14.2.2 pins ws 8.23.0 itself, which clears GHSA-37g9-w4hg-h9qr on the GraphQL
+  # WebSocket (migration guide 12.11.x -> 12.12.x §4); `pnpm why ws` lists a single ws@8.23.0 without it.
   'ws@>=7.0.0 <7.5.14': 7.5.14
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
@@ -569,7 +575,12 @@ overrides:
   # green on 5.0.12. The 5.x line reaches PRODUCTION: @lenne.tech/nest-server > ts-morph >
   # @ts-morph/common > minimatch@10.2.6 > brace-expansion. All three targets were published 2026-11-11
   # and are the newest release in their line.
-  'brace-expansion@>=3.0.0 <5.0.13': 5.0.13
+  # 2026-11-24 (nest-server 12.11.1): raised the 5.x target 5.0.13 -> 5.1.0, key with it. Pure hold-back, no
+  # new advisory: minimatch 10.2.6 (`^5.0.8`) and 11.0.9 (`^5.0.12`) intersected `<5.0.13`, so the entry
+  # pinned 5.0.13, and a fresh resolve without the block lands on 5.1.0 (published 2026-11-23 15:56 UTC, past
+  # the release-age gate). 5.1.0 only adds `expand` as a default export (`exports.default` / `export default`);
+  # the named `expand` minimatch imports is unchanged. The 1.x and 2.x lines below are still at their newest.
+  'brace-expansion@>=3.0.0 <5.1.0': 5.1.0
   # 2026-11-09: no 1.x path left in this tree (check:overrides reports it UNUSED). Kept as a pre-emptive
   # floor for generated projects: minimatch@3 is still the dependency of many tools a project adds, and
   # the 1.x line can only be patched, not lifted (see above).
@@ -625,7 +636,19 @@ overrides:
   # advisories only), so `pnpm audit` did not report them. GHSA-q76c-gcvw-89x9 (high) is fixed only in
   # 27.1.3, a new major: once the global database lists it, decide it like GHSA-g3hv (`auditConfig`).
   # Remove once compodoc pins >= 26.4.4.
-  'i18next@>=26.0.0 <26.4.4': 26.4.4
+  # 2026-11-25 (nest-server 12.11.2): unchanged, now load-bearing for `pnpm audit` too. GHSA-6jcc-5g8w-32mx
+  # reached GitHub's global database on 2026-11-23 (`< 26.3.4`): a fresh resolve without this entry lands on
+  # compodoc's 26.3.3 and `pnpm audit` reports it, with the entry the audit is clean. GHSA-5jr9-983r-c8x4 and
+  # GHSA-q76c-gcvw-89x9 are still repository advisories only. compodoc 2.0.0 is still the newest release.
+  # 2026-11-30 (nest-server 12.12.1): raised 26.4.4 -> 26.7.2, key with it. Still load-bearing: a fresh resolve
+  # without the entry lands on compodoc's exact 26.3.3 (GHSA-6jcc-5g8w-32mx). No new advisory covers 26.4.4, but
+  # the oldest-that-clears target made the key a pin three minors back: a generated project that hoists this
+  # file and asks `^26` was held on 26.4.4. 26.7.2 (published 2026-11-05) is the newest 26.x; 26.4.5 to 26.7.2
+  # are fix-only releases (interpolation no longer re-reads placeholders inside inserted values, nested lookups
+  # no longer reach prototype methods, 26.7.0 adds debug-only v27 warnings). GHSA-q76c-gcvw-89x9 (`< 27.1.3`)
+  # still covers it: fixed only in the new major, same assessment as above. compodoc 2.0.0 renders its docs
+  # with 26.7.2 (verified with `compodoc -p tsconfig.json`).
+  'i18next@>=26.0.0 <26.7.2': 26.7.2
 
   # REMOVED 2026-10-24: 'postcss@<8.5.30': 8.5.30 (GHSA-r28c-9q8g-f849 floor, dev/test only via
   # vitest > vite > postcss; raised in lockstep with nest-server, which dropped it in 12.0.0).
@@ -818,7 +841,11 @@ overrides:
   # 2026-11-10 (nest-server 12.8.7): raised 10.7.5 -> 10.7.6, key with it. Same reasoning: express-rate-limit
   # 8.7.4 still requests `^10.2.0`, which intersected `<10.7.5`, and a fresh resolve without the block lands
   # on 10.7.6 (published 2026-11-03). No new advisory (the newest, GHSA-rxp7-6hxx-x8q5, is fixed in 10.7.4).
-  'ip-address@<10.7.6': 10.7.6
+  # 2026-11-30 (nest-server 12.12.0): raised 10.7.6 -> 10.7.7, key with it. Pure hold-back, no new advisory:
+  # express-rate-limit 8.7.5 still requests `^10.2.0`, which intersected `<10.7.6`, and a fresh resolve without
+  # the block lands on 10.7.7 (published 2026-11-28 00:20 UTC, past the release-age gate; `getType()` labels the
+  # IPv4-translated and reserved ranges). 10.7.7 is the newest 10.x.
+  'ip-address@<10.7.7': 10.7.7
 
   # Security: TWO advisories on the 3.x line, and the target must be the LATER of
   # the two — a 3.3.17 target closes the first and leaves the second wide open.

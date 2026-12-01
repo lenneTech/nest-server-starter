@@ -12,6 +12,7 @@ import {
   isCorsDisabled,
   serverDisplayUrl,
   setupSwagger,
+  throttlerResponseHeaders,
 } from '@lenne.tech/nest-server';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -85,13 +86,14 @@ async function bootstrap() {
   // - cors: false → fully disabled (no headers)
   // - origins resolvable via appUrl/baseUrl/allowedOrigins → restricted credentialed CORS, in JWT mode
   //   (cookies: false) too since nest-server 12.7.0
-  // - cookies disabled and no origin resolvable → permissive enableCors() without credentials
+  // - cookies disabled and no origin resolvable → permissive enableCors() without credentials, which still exposes the
+  //   rate limit headers of `throttler` (Retry-After, X-RateLimit-*) to an app on another origin (nest-server 12.12.1)
   if (!isCorsDisabled(envConfig.cors)) {
     const corsOptions = buildCorsConfig(envConfig);
     if (Object.keys(corsOptions).length > 0) {
       server.enableCors(corsOptions);
     } else if (!cookiesEnabled) {
-      server.enableCors();
+      server.enableCors({ exposedHeaders: throttlerResponseHeaders(envConfig.throttler) });
     }
   }
 

@@ -18,7 +18,7 @@ import {
   resolveSystemSetupHttpInit,
 } from '@lenne.tech/nest-server';
 import { ConsoleLogger, Logger, type LogLevel } from '@nestjs/common';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('config.env.ts — cross-subdomain cookies', () => {
   const ORIG_BASE_URL = process.env.BASE_URL;
@@ -206,16 +206,43 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
   /** Every deployed block of the matrix. `preview` runs on the same baseline, outside the pipeline. */
   const DEPLOYED = ['develop', 'test', 'preview', 'production'];
 
-  /** A value for every unconditional requirement — public dummies, never real secrets. */
-  const COMPLETE: Record<string, string> = {
+  /**
+   * A value for every requirement of a deployment without opt-ins, except the database. Public dummies, never real
+   * secrets. A new required env var gets its dummy here.
+   */
+  const WITHOUT_DATABASE: Record<string, string> = {
     NSC__BASE_URL: 'https://api.example.test',
     NSC__BETTER_AUTH__SECRET: 'contract-test-secret-contract-test-secret',
     NSC__EMAIL__DEFAULT_SENDER__EMAIL: 'noreply@example.test',
     NSC__EMAIL__SMTP__AUTH__PASS: 'contract-test-pass',
     NSC__EMAIL__SMTP__AUTH__USER: 'contract-test-user',
     NSC__EMAIL__SMTP__HOST: 'smtp.example.test',
-    NSC__MONGOOSE__URI: 'mongodb://127.0.0.1/contract-test',
   };
+
+  /** The database of a deployment on MongoDB, the default */
+  const MONGODB: Record<string, string> = { NSC__MONGOOSE__URI: 'mongodb://127.0.0.1/contract-test' };
+
+  /**
+   * The database of a deployment on PostgreSQL: the application role, the owner role, and the file store, which GridFS
+   * cannot be without MongoDB
+   */
+  const POSTGRES: Record<string, string> = {
+    NSC__DATABASE__OWNER_URL: 'postgres://contract_owner:contract-owner-pw@db.example.test/contract',
+    NSC__DATABASE__URL: 'postgres://contract_app:contract-app-pw@db.example.test/contract',
+    NSC__FILE__STORAGE: 'filesystem',
+  };
+
+  /**
+   * `PROJECT_SQL_ENGINE` of config.env.ts, `undefined` for MongoDB. Read from its deployed baseline before the first
+   * case, so every case below holds for both settings: a project that switches to PostgreSQL keeps this file green.
+   */
+  let projectSqlEngine: string | undefined;
+
+  /**
+   * A value for every requirement of a deployment without opt-ins: `WITHOUT_DATABASE` and the database config.env.ts
+   * is set to, `MONGODB` or, with `PROJECT_SQL_ENGINE`, `POSTGRES`. Set before the first case.
+   */
+  let COMPLETE: Record<string, string> = {};
 
   /** `nodeEnv: undefined` leaves NODE_ENV unset, `''` sets it to the empty string. */
   async function load(nodeEnv: string | undefined, vars: Record<string, string> = {}) {
@@ -237,27 +264,72 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     }
   }
 
-  /** The env vars the guard enforces without an opt-in condition. */
-  async function unconditional(): Promise<string[]> {
-    const { REQUIRED_DEPLOYED_ENV_VARS } = await load('local');
-    return REQUIRED_DEPLOYED_ENV_VARS.filter(({ condition }) => !condition).map(({ envVar }) => envVar);
-  }
-
-  beforeEach(() => {
-    emptyDir = mkdtempSync(join(tmpdir(), 'config-env-contract-'));
-    vi.spyOn(console, 'info').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    // Restored in place, never replaced: a vendored core reads it through
-    // `import * as process from 'node:process'`, which under vitest keeps the ORIGINAL object —
-    // after `process.env = {…}` it no longer saw NODE_ENV and resolved every env to `local`, so the
-    // guard never ran and every vendor-mode project failed the fail-fast cases.
+  /**
+   * Restored in place, never replaced: a vendored core reads it through `import * as process from 'node:process'`,
+   * which under vitest keeps the ORIGINAL object — after `process.env = {…}` it no longer saw NODE_ENV and resolved
+   * every env to `local`, so the guard never ran and every vendor-mode project failed the fail-fast cases.
+   */
+  function restoreEnv() {
     for (const key of Object.keys(process.env)) {
       if (!(key in ORIGINAL_ENV)) delete process.env[key];
     }
     Object.assign(process.env, ORIGINAL_ENV);
+  }
+
+  /** The `database` block as an object, `undefined` for none or for the short form (a URL string) */
+  function databaseBlock(options: Partial<IServerOptions>) {
+    return typeof options.database === 'object' ? options.database : undefined;
+  }
+
+  /** The database name of a connection URL: its path, `dbName` of the env's block in config.env.ts */
+  function databaseName(url: string | undefined): string {
+    return url ? decodeURIComponent(new URL(url).pathname.slice(1)) : '';
+  }
+
+  /** The PostgreSQL of docker-compose.yml with the roles of LOCAL_POSTGRES in config.env.ts, for one database */
+  function localPostgres(database: string) {
+    return {
+      ownerUrl: `postgres://nest_owner:nest-owner-secret@127.0.0.1:5433/${database}`,
+      url: `postgres://nest_app:nest-app-secret@127.0.0.1:5433/${database}`,
+    };
+  }
+
+  /**
+   * The env vars the guard enforces on a deployment that opts into nothing: every entry without a condition, and
+   * every one whose condition holds for the deployed baseline of config.env.ts, before any env var is merged in. That
+   * adds the database: NSC__MONGOOSE__URI on MongoDB, both database URLs with PROJECT_SQL_ENGINE.
+   */
+  async function unconditional(): Promise<string[]> {
+    const { config, REQUIRED_DEPLOYED_ENV_VARS } = await load('local');
+    return REQUIRED_DEPLOYED_ENV_VARS.filter(({ condition }) => !condition || condition(config.production)).map(
+      ({ envVar }) => envVar,
+    );
+  }
+
+  beforeAll(async () => {
+    emptyDir = mkdtempSync(join(tmpdir(), 'config-env-contract-'));
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const { config } = await load('local');
+      projectSqlEngine = databaseBlock(config.production)?.sqlEngine;
+      COMPLETE = { ...WITHOUT_DATABASE, ...(projectSqlEngine ? POSTGRES : MONGODB) };
+    } finally {
+      info.mockRestore();
+      restoreEnv();
+      vi.resetModules();
+    }
+  });
+
+  afterAll(() => {
     rmSync(emptyDir, { force: true, recursive: true });
+  });
+
+  beforeEach(() => {
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    restoreEnv();
     vi.resetModules();
   });
 
@@ -265,6 +337,7 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     expect(Object.keys(COMPLETE).sort()).toEqual((await unconditional()).sort());
   });
 
+  // All of them and no other: on PostgreSQL the list names both database URLs and not NSC__MONGOOSE__URI
   it.each(DEPLOYED)('%s refuses to start without the vars, naming all of them', async (env) => {
     const required = await unconditional();
     const error = await load(env).then(
@@ -272,10 +345,10 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
       (err: Error) => err,
     );
 
-    expect(error?.message).toMatch(`Missing required environment variables for NODE_ENV='${env}'`);
-    for (const envVar of required) {
-      expect(error?.message, envVar).toContain(envVar);
-    }
+    const prefix = `Missing required environment variables for NODE_ENV='${env}': `;
+    expect(error?.message).toContain(prefix);
+    const named = error?.message.split(prefix)[1]?.split('. ')[0]?.split(', ');
+    expect(named?.sort()).toEqual(required.sort());
   });
 
   it.each(DEPLOYED)('%s starts once every required var is set', async (env) => {
@@ -360,6 +433,132 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
   });
 
   /*
+   * PostgreSQL instead of MongoDB (nest-server 12.1.0+): `PROJECT_SQL_ENGINE` in config.env.ts or the NSC__DATABASE__*
+   * variables. A deployment on PostgreSQL needs the application and the owner URL and no MongoDB; without either, the
+   * default stays MongoDB and asks for NSC__MONGOOSE__URI as before. The local envs switch with the variables too, to
+   * the PostgreSQL of docker-compose.yml, and then connect no MongoDB beside it.
+   */
+  describe('PostgreSQL (database)', () => {
+    it.each(DEPLOYED)('%s starts on PostgreSQL without NSC__MONGOOSE__URI', async (env) => {
+      const { default: resolved } = await load(env, { ...WITHOUT_DATABASE, ...POSTGRES });
+      expect(resolved.database).toMatchObject({
+        ownerUrl: POSTGRES.NSC__DATABASE__OWNER_URL,
+        url: POSTGRES.NSC__DATABASE__URL,
+      });
+      expect(resolved.mongoose?.uri).toBeUndefined();
+    });
+
+    it('production on PostgreSQL names the missing owner URL, and not NSC__MONGOOSE__URI', async () => {
+      const error = await load('production', {
+        ...WITHOUT_DATABASE,
+        NSC__DATABASE__URL: POSTGRES.NSC__DATABASE__URL,
+        NSC__FILE__STORAGE: POSTGRES.NSC__FILE__STORAGE,
+      }).then(
+        () => undefined,
+        (err: Error) => err,
+      );
+      expect(error?.message).toMatch(/: NSC__DATABASE__OWNER_URL\. /);
+    });
+
+    it('production with only the SQL engine set asks for both URLs and the file store instead of NSC__MONGOOSE__URI', async () => {
+      const error = await load('production', { ...WITHOUT_DATABASE, NSC__DATABASE__SQL_ENGINE: 'typeorm' }).then(
+        () => undefined,
+        (err: Error) => err,
+      );
+      expect(error?.message).toMatch(/: NSC__DATABASE__URL, NSC__DATABASE__OWNER_URL, NSC__FILE__STORAGE\. /);
+    });
+
+    // GridFS needs MongoDB: unset, nest-server stores uploads in the container, and the next deploy throws them away
+    it('production on PostgreSQL refuses to start without a file store', async () => {
+      const { NSC__FILE__STORAGE: _storage, ...databaseOnly } = POSTGRES;
+      const error = await load('production', { ...WITHOUT_DATABASE, ...databaseOnly }).then(
+        () => undefined,
+        (err: Error) => err,
+      );
+      expect(error?.message).toMatch(/: NSC__FILE__STORAGE\. /);
+    });
+
+    it('production on PostgreSQL accepts an S3 bucket as its file store', async () => {
+      const { NSC__FILE__STORAGE: _storage, ...databaseOnly } = POSTGRES;
+      const { default: resolved } = await load('production', {
+        ...WITHOUT_DATABASE,
+        ...databaseOnly,
+        NSC__S3__BUCKET: 'contract-files',
+      });
+      expect(resolved.s3).toMatchObject({ bucket: 'contract-files' });
+    });
+
+    it('production with a MongoDB URL in NSC__DATABASE__URL needs no owner URL', async () => {
+      await expect(
+        load('production', { ...WITHOUT_DATABASE, NSC__DATABASE__URL: 'mongodb://db.example.test/contract' }),
+      ).resolves.toBeDefined();
+    });
+
+    // The short form names the application role only: nest-server would evolve no table, the migrations have no owner
+    it('refuses the short form `database: "postgres://…"` in a deployment: the owner URL is required beside it', async () => {
+      const { REQUIRED_DEPLOYED_ENV_VARS } = await load('local');
+      const owner = REQUIRED_DEPLOYED_ENV_VARS.find(({ envVar }) => envVar === 'NSC__DATABASE__OWNER_URL');
+      const shortForm = { database: POSTGRES.NSC__DATABASE__URL };
+      expect(owner?.condition?.(shortForm)).toBe(true);
+      expect(owner?.check(shortForm)).toBe(false);
+    });
+
+    // Under the env's own dbName, the one it uses without the variable. Read, not written out: the lt CLI renames
+    // `nest-server-starter-<env>` in config.env.ts to `<project>-<env>`, and leaves this file as it is.
+    it.each(['local', 'e2e', 'ci'])(
+      '%s runs on the local PostgreSQL with NSC__DATABASE__SQL_ENGINE alone',
+      async (env) => {
+        const { default: plain } = await load(env);
+        const dbName = databaseName(plain.mongoose?.uri ?? databaseBlock(plain)?.url);
+        expect(dbName).not.toBe('');
+
+        const { default: resolved } = await load(env, { NSC__DATABASE__SQL_ENGINE: 'typeorm' });
+        expect(resolved.database).toEqual({ ...localPostgres(dbName), sqlEngine: 'typeorm' });
+        expect(resolved.mongoose).toBeUndefined();
+      },
+    );
+
+    // `lt dev up` exports NSC__MONGOOSE__URI for every project, and the env merge would bring the `mongoose` block back
+    it.each(['local', 'e2e', 'ci'])('%s on PostgreSQL ignores a NSC__MONGOOSE__URI from the shell', async (env) => {
+      const { default: resolved } = await load(env, {
+        NSC__DATABASE__SQL_ENGINE: 'typeorm',
+        NSC__MONGOOSE__URI: 'mongodb://127.0.0.1/crm-local',
+      });
+      expect(resolved.database).toMatchObject({ sqlEngine: 'typeorm' });
+      expect(resolved.mongoose).toBeUndefined();
+    });
+
+    it('production on PostgreSQL keeps NSC__MONGOOSE__URI as the extra source `mongoose`', async () => {
+      const { default: resolved } = await load('production', {
+        ...WITHOUT_DATABASE,
+        ...POSTGRES,
+        NSC__MONGOOSE__URI: 'mongodb://db.example.test/contract',
+      });
+      expect(resolved.mongoose?.uri).toBe('mongodb://db.example.test/contract');
+    });
+
+    it('e2e takes both URLs from the environment, none from the local defaults', async () => {
+      const { default: resolved } = await load('e2e', POSTGRES);
+      expect(resolved.database).toMatchObject({
+        ownerUrl: POSTGRES.NSC__DATABASE__OWNER_URL,
+        url: POSTGRES.NSC__DATABASE__URL,
+      });
+      expect(resolved.mongoose).toBeUndefined();
+    });
+
+    // MongoDB by default. With PROJECT_SQL_ENGINE the local PostgreSQL, and no MongoDB beside it.
+    it('local runs on the database of config.env.ts without any of the variables', async () => {
+      const { default: resolved } = await load('local');
+      const dbName = databaseName(resolved.mongoose?.uri ?? databaseBlock(resolved)?.url);
+      expect(dbName).not.toBe('');
+      expect(resolved.database).toEqual(
+        projectSqlEngine ? { ...localPostgres(dbName), sqlEngine: projectSqlEngine } : undefined,
+      );
+      expect(resolved.mongoose?.uri).toBe(projectSqlEngine ? undefined : `mongodb://127.0.0.1/${dbName}`);
+    });
+  });
+
+  /*
    * nest-server 12.4.0 closes the anonymous `POST /system-setup/init` outside `local`, `ci` and `e2e`
    * unless `systemSetup.httpInit` opens it: on a fresh deployment, whoever called it first became the
    * administrator. These cases pin which side of that line every env of the matrix lands on, and that the
@@ -426,9 +625,12 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     });
 
     it('production opens it only with NSC__CONFIG_ENDPOINT=true, and the answer carries none of its secrets', async () => {
+      // Both databases at once (PostgreSQL with MongoDB as the extra source), whichever config.env.ts defaults to
       const secrets = {
         BREVO_API_KEY: 'contract-test-brevo-api-key',
         NSC__BETTER_AUTH__SECRET: COMPLETE.NSC__BETTER_AUTH__SECRET,
+        NSC__DATABASE__OWNER_URL: POSTGRES.NSC__DATABASE__OWNER_URL,
+        NSC__DATABASE__URL: POSTGRES.NSC__DATABASE__URL,
         NSC__EMAIL__SMTP__AUTH__PASS: COMPLETE.NSC__EMAIL__SMTP__AUTH__PASS,
         NSC__JWT__REFRESH__SECRET: 'contract-test-jwt-refresh-secret',
         NSC__JWT__SECRET: 'contract-test-jwt-secret',
@@ -438,6 +640,7 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
         ...COMPLETE,
         ...secrets,
         NSC__CONFIG_ENDPOINT: 'true',
+        NSC__FILE__STORAGE: POSTGRES.NSC__FILE__STORAGE,
       });
       expect(isConfigEndpointEnabled(resolved)).toBe(true);
 
@@ -446,7 +649,9 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
       const body = redactSecrets(resolved, FRAMEWORK_SECRET_FIELDS);
       const serialized = JSON.stringify(body);
       for (const [name, value] of Object.entries(secrets)) {
-        const secret = name === 'NSC__MONGOOSE__URI' ? 'contract-db-password' : value;
+        // A connection URL is a secret through its password
+        const secret = URL.canParse(value) ? new URL(value).password : value;
+        expect(secret, name).not.toBe('');
         expect(serialized, name).not.toContain(secret);
       }
       // Everything that is not a secret stays readable
@@ -542,12 +747,13 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
       expect(EVERY_LEVEL.filter((level) => Logger.isLevelEnabled(level))).toEqual(['log', 'warn', 'error', 'fatal']);
     });
 
+    // COMPLETE is set before the first case, after this table is read: the deployed row adds it in the case
     it.each([
       ['local', {}],
-      ['production', { ...COMPLETE, NEST_LOG_LEVEL: 'debug' }],
+      ['production', { NEST_LOG_LEVEL: 'debug' }],
     ])('%s leaves the Nest logger at its own default while the config loads', async (env, vars) => {
       delete process.env.NEST_LOG_LEVEL;
-      await load(env, vars);
+      await load(env, env === 'local' ? vars : { ...COMPLETE, ...vars });
       expect(nestLogger.logLevels).toBeUndefined();
     });
   });
