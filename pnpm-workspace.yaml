@@ -129,16 +129,29 @@ auditConfig:
     # 2026-11-01 (mirroring nest-server's entries of 2026-10-31, DEV-3899), applied to this line.
     # GHSA-3g3m-2fjr-6pw4 (glob 9 – 14.0.1, moderate, AbortSignal cancellation bypass). The fix exists only
     # in the new major (glob 14.0.2, released 2026-10-27), and @nestjs/cli 11.0.24 pins glob 13.0.6
-    # exactly. rimraf's glob is lifted to 14.0.3 by the override `'rimraf>glob@<14.0.2': 14.0.3`, as on the
-    # starter's main; an override across the major is ruled out for the rest by the fixed-target rule.
+    # exactly. rimraf's glob was lifted to glob 14 by an override until rimraf 6.1.4 (see below); an override
+    # across the major is ruled out for the CLI by the fixed-target rule.
     # Every path matches patterns the DEVELOPER writes (tsconfig and scanner globs, CLI file arguments),
     # never request input.
+    # 2026-12-01 (nest-server 11.46.8): GitHub lists a second fix, glob 13.0.7 (a backport), which the CLI's
+    # exact 13.0.6 pin cannot take either; the declaration below names both. rimraf 6.1.4 requests glob ^14.0.3
+    # itself, so its override is gone and the CLI is the only consumer left.
     # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
     # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
     - GHSA-3g3m-2fjr-6pw4
+    # ACTIVE since 2026-12-01 on release/11.x (starter 11.46.8), mirroring nest-server 11.46.8.
+    # GHSA-qxr8-q827-836c (glob >= 13.0.5 <= 14.0.5, moderate). The fix exists only in glob 14.0.6 (13.0.7 is
+    # still in range), and @nestjs/cli 11.0.24 (the newest 11.x) pins glob 13.0.6 exactly. rimraf 6.1.4 requests
+    # glob ^14.0.3 itself (14.0.6 resolved), so the CLI is the only consumer left; an
+    # override across the major is ruled out by the fixed-target rule. The CLI's glob matches the developer's
+    # own build patterns, never request input.
+    # check:overrides fails with RE-TEST once a consumer moves or a fix reaches a line the CLI can use, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
+    - GHSA-qxr8-q827-836c
   unusableFixConsumers:
     GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
-    GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 14.0.2'
+    GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
+    GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
 
 # pnpm 11 configuration
 #
@@ -582,7 +595,7 @@ overrides:
   'minimatch@>=9.0.0 <10.2.6': 10.2.6
 
   # Security, added 2026-11-14: three repository advisories cover the minimatch 11.0.4 that glob 14.0.x
-  # pulls on the rimraf path (see `rimraf>glob` below): GHSA-cf2h-pxjq-68xw (`>= 11.0.0, <= 11.0.6`),
+  # pulls on the rimraf path (rimraf 6.1.4 > glob ^14.0.3): GHSA-cf2h-pxjq-68xw (`>= 11.0.0, <= 11.0.6`),
   # GHSA-hqmv-qgp3-jx75 (`>= 11.0.3, <= 11.0.7`) and GHSA-c859-jr93-m5j4 (`>= 7.4.0, <= 11.0.7`), all
   # medium, published 2026-11-10/11, fixed in 11.0.8 (2026-11-11, the newest 11.x, past the release-age
   # gate). None is in the global advisory database yet, so `pnpm audit` stays green on 11.0.4. Dev tooling
@@ -590,26 +603,6 @@ overrides:
   # separate key for the 11.x line: the 9.x -> 10.x lift above must not touch it, and this key must not
   # touch 10.x. Mirrors the entry on the starter's main. Remove once glob requests minimatch >= 11.0.8.
   'minimatch@>=11.0.0 <11.0.8': 11.0.8
-
-  # Security, across the major (owner decision 2026-11-01 for main, applied to release/11.x on
-  # 2026-11-03): GHSA-3g3m-2fjr-6pw4 (glob >=9.0.0 <=14.0.1, moderate, AbortSignal cancellation bypass,
-  # first patched 14.0.2). rimraf 6.1.3, a devDependency on its newest release, still requests glob ^13.
-  # glob 14 still exports `glob`, `globSync` and `sync`, the only calls rimraf makes, and
-  # `rimraf --glob` (used here by `prune:migrations`) behaved identically on old and new major
-  # (measured 2026-11-01). Scoped to rimraf on purpose: @nestjs/cli 11.0.24 exact-pins glob 13.0.6 and
-  # stays under the suppression in `auditConfig`. Drop the entry once rimraf requests glob 14 itself.
-  # 2026-11-14: raised 14.0.3 -> 14.0.6, key with it. A SECURITY raise: repository advisory
-  # GHSA-qxr8-q827-836c (low, 2026-11-12, `ignore` patterns lack the `braceExpandMax` limit applied to
-  # `pattern`) covers `>= 13.0.5, <= 14.0.5`, fixed in 14.0.6, so the old target sat inside it. Not in
-  # the global advisory database yet, so `pnpm audit` stayed green. 14.0.6 (2026-11-12, past the
-  # release-age gate) is the newest 14.x and requests minimatch `^11.0.5`, which the 11.x entry above
-  # lifts to 11.0.8. rimraf stays 6.1.3 (what nest-server 11.46.5 declares; 6.1.4 requests glob ^14.0.3
-  # itself and would make this entry unnecessary).
-  # KNOWN RESIDUAL (2026-11-14): @nestjs/cli 11.0.24 exact-pins glob 13.0.6, which is inside
-  # GHSA-qxr8-q827-836c as well; the fix exists only in the 14.x major (13.0.7 is still in range), the
-  # same situation as GHSA-3g3m-2fjr-6pw4 in `auditConfig` above. Once the advisory reaches the global
-  # database, `pnpm audit` turns red on that copy: assess it like GHSA-3g3m-2fjr-6pw4.
-  'rimraf>glob@<14.0.6': 14.0.6
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency
