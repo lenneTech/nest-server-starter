@@ -53,9 +53,10 @@ path, record that explicitly and state what to re-check after a dependency bump.
 assessments kept as comments there follow that shape — copy it: `GHSA-vfj7-8cjw-p6xm`
 (withdrawn by GitHub on 2026-10-23), `GHSA-ch52-4w7c-c8xp`, and `GHSA-3g3m-2fjr-6pw4` (glob,
 retired 2026-11-02 once the override `'rimraf>glob@<14.0.2': 14.0.3` lifted rimraf's glob to
-the fixed major). The active entry since 2026-11-01, `GHSA-g3hv-75wg-m249` (minimatch), is a
-third-claim residual: minimatch reaches the production tree through `@ts-morph/common` only,
-and the scope spec fails as soon as any other production parent appears.
+the fixed major). Two entries are active, both third-claim residuals on minimatch 10 under dev
+tooling (nodemon, `@swc/cli`): `GHSA-g3hv-75wg-m249` since 2026-11-01 and `GHSA-c859-jr93-m5j4`
+since 2026-12-01. The production tree carries minimatch 11.0.9 only, and the scope spec fails as
+soon as an affected minimatch appears there.
 
 ### Before the third claim: can a patch make the fix usable?
 

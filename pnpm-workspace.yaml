@@ -139,8 +139,20 @@ auditConfig:
     # parent other than @ts-morph/common.
     # Re-verify when any of these consumers releases a version on minimatch 11.
     - GHSA-g3hv-75wg-m249
+    # ACTIVE since 2026-12-01: the owner decision of 2026-11-14 (treat it like GHSA-g3hv-75wg-m249), applied
+    # once GitHub's global database listed the advisory on 2026-12-01; before that, check:overrides could not
+    # verify it. GHSA-c859-jr93-m5j4 (minimatch >= 7.4.0 <= 11.0.7, moderate, the output of
+    # `minimatch.escape()` matches more or less than the literal input). The fix exists only in 11.0.8, and
+    # 10.2.6 is the newest 10.x. The consumers are the same dev tooling as for GHSA-g3hv-75wg-m249, each on its newest release:
+    # nodemon 3.1.14 needs ^10, @swc/cli 0.8.2 needs ^9; the production tree resolves only minimatch 11.0.9.
+    # An override across the major is ruled out by the fixed-target rule. Neither consumer calls `escape()`
+    # (verified 2026-12-01), and both match patterns the DEVELOPER writes, never request input.
+    # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
+    - GHSA-c859-jr93-m5j4
   unusableFixConsumers:
     GHSA-g3hv-75wg-m249: '@swc/cli@0.8.2 + nodemon@3.1.14 cannot use 11.0.1'
+    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.2 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -615,9 +627,9 @@ overrides:
   #
   # KNOWN RESIDUAL (2026-11-14): repository advisory GHSA-c859-jr93-m5j4 (medium, 2026-11-11,
   # `minimatch.escape()` output matches more or less than the literal input) covers `>= 7.4.0,
-  # <= 11.0.7` and is fixed only in 11.0.8, so 10.2.6, the newest 10.x, stays inside it. It is not in
-  # the global advisory database yet. Once it is, `pnpm audit` turns red on this copy: assess it like
-  # GHSA-g3hv-75wg-m249 in `auditConfig` above (same 10.x consumers, same cross-major fix).
+  # <= 11.0.7` and is fixed only in 11.0.8, so 10.2.6, the newest 10.x, stays inside it. Assessed like
+  # GHSA-g3hv-75wg-m249 and declared in `auditConfig` above since it reached the global advisory
+  # database on 2026-12-01 (same 10.x consumers, same cross-major fix).
   'minimatch@>=9.0.0 <10.2.6': 10.2.6
 
   # REMOVED 2026-11-23 (nest-server 12.11.0): 'minimatch@>=11.0.0 <11.0.9': 11.0.9 (added 2026-11-14 for

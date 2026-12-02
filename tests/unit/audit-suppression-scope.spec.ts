@@ -26,8 +26,8 @@ const ROOT = join(import.meta.dirname, '../..');
 /**
  * Packages whose advisories are currently suppressed, and the production reach each justification allows.
  *
- * Since 2026-11-01 (owner decision, mirroring nest-server's DEV-3899 entries of 2026-10-31), one entry with a fix only
- * in a new major that no consumer can take yet (`unusableFixConsumers` in `pnpm-workspace.yaml`, re-tested by
+ * Since 2026-11-01 (owner decision, mirroring nest-server's DEV-3899 entries of 2026-10-31), entries with a fix only
+ * in a new major that no consumer can take yet (two since 2026-12-01) (`unusableFixConsumers` in `pnpm-workspace.yaml`, re-tested by
  * `check:overrides`). Its sibling GHSA-3g3m-2fjr-6pw4 (glob, via rimraf) left on 2026-11-02, when the override
  * `'rimraf>glob@<14.0.2': 14.0.3` lifted the only vulnerable glob; its assessment stays commented out there.
  *
@@ -36,6 +36,8 @@ const ROOT = join(import.meta.dirname, '../..');
  *   the `prodVia` form; @ts-morph/common 0.29.1 moved to minimatch 11, so no vulnerable minimatch (< 11.0.1) may appear
  *   in the production tree at all any more — in this tree and in every project generated from it (same change as
  *   nest-server 12.10.1).
+ * - GHSA-c859-jr93-m5j4 (minimatch), since 2026-12-01: the same consumers and the same argument as GHSA-g3hv-75wg-m249,
+ *   fixed only in minimatch 11.0.8; no affected minimatch (>= 7.4.0 <= 11.0.7) may appear in the production tree.
  *
  * Empty from 2026-10-24 until then. GHSA-vfj7-8cjw-p6xm (braces, since 2026-10-03) had an entry here, an
  * advisory with NO patched release at all, reached only through dev tooling. GitHub withdrew it
@@ -89,6 +91,12 @@ const ROOT = join(import.meta.dirname, '../..');
 const DEV_ONLY_SUPPRESSIONS: { ghsa: string; pkg: string; prodVia?: string; vulnerableInProd: RegExp }[] = [
   // Vulnerable range is < 11.0.1; the production tree carries minimatch 11 only (via @ts-morph/common 0.29.1).
   { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', vulnerableInProd: /minimatch@(?:\d|10)\.|minimatch@11\.0\.0\b/ },
+  // Vulnerable range is >= 7.4.0 <= 11.0.7; the production tree carries minimatch 11.0.9 only.
+  {
+    ghsa: 'GHSA-c859-jr93-m5j4',
+    pkg: 'minimatch',
+    vulnerableInProd: /minimatch@(?:[7-9]|10)\.|minimatch@11\.0\.[0-7]\b/,
+  },
 ];
 
 /**
