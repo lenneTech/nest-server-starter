@@ -148,10 +148,26 @@ auditConfig:
     # check:overrides fails with RE-TEST once a consumer moves or a fix reaches a line the CLI can use, and
     # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
     - GHSA-qxr8-q827-836c
+    # ACTIVE since 2026-12-01 on release/11.x: the owner decision of 2026-11-14 (treat it like
+    # GHSA-g3hv-75wg-m249, on main and on this line), applied once GitHub's global database listed the
+    # advisory on 2026-12-01; before that, check:overrides could not verify it. GHSA-c859-jr93-m5j4
+    # (minimatch >= 7.4.0 <= 11.0.7, moderate, the output of `minimatch.escape()` matches more or less than
+    # the literal input). The fix exists only in 11.0.8, and 10.2.6 is the newest 10.x. The consumers of
+    # 10.2.6 are the same as for GHSA-g3hv-75wg-m249: @swc/cli 0.8.1 needs ^9, @ts-morph/common 0.29.0,
+    # nodemon 3.1.14 and glob 13.0.6 need ^10. An override across the major is ruled out by the fixed-target
+    # rule. None of them calls `escape()` (glob 13.0.6 re-exports it, and its only consumer, @nestjs/cli
+    # 11.0.24, does not call it; verified 2026-12-01), and every path matches patterns the DEVELOPER writes,
+    # never request input. minimatch 3.1.5 (fork-ts-checker-webpack-plugin) is below the range, and rimraf's
+    # glob 14.0.6 takes 11.0.8 through the 11.x entry in `overrides`.
+    # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once minimatch reaches production through any
+    # parent other than @ts-morph/common.
+    - GHSA-c859-jr93-m5j4
   unusableFixConsumers:
     GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
+    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -589,9 +605,9 @@ overrides:
   #
   # KNOWN RESIDUAL (2026-11-14): repository advisory GHSA-c859-jr93-m5j4 (medium, 2026-11-11,
   # `minimatch.escape()` output matches more or less than the literal input) covers `>= 7.4.0,
-  # <= 11.0.7` and is fixed only in 11.0.8, so 10.2.6, the newest 10.x, stays inside it. It is not in
-  # the global advisory database yet. Once it is, `pnpm audit` turns red on this copy: assess it like
-  # GHSA-g3hv-75wg-m249 in `auditConfig` above (same 10.x consumers, same cross-major fix).
+  # <= 11.0.7` and is fixed only in 11.0.8, so 10.2.6, the newest 10.x, stays inside it. Assessed like
+  # GHSA-g3hv-75wg-m249 and declared in `auditConfig` above since it reached the global advisory
+  # database on 2026-12-01 (same 10.x consumers, same cross-major fix).
   'minimatch@>=9.0.0 <10.2.6': 10.2.6
 
   # Security, added 2026-11-14: three repository advisories cover the minimatch 11.0.4 that glob 14.0.x
