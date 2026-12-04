@@ -712,7 +712,11 @@ overrides:
   # 2026-11-23 (release/12.6.x, nest-server 12.6.9): raised 10.3.1 -> 10.4.1, key with it — nest-server
   # 12.6.9 declares 10.4.1, which closes GHSA-3q53-mvfw-q9v8 and GHSA-2g53-87p2-4qq8 (medium: address
   # parsing and the IDN allow-list; migration guide 12.6.8 -> 12.6.9, §1). Same reasoning as above.
-  'nodemailer@<10.4.1': 10.4.1
+  # 2026-12-04: raised 10.4.1 -> 10.6.3, key with it — nest-server 12.6.18 declares 10.6.3 (published 2026-12-02,
+  # past the release-age gate; closes the medium repository advisory GHSA-w5r8-mmxv-957g, `attachDataUrls` leaks
+  # inline images into later messages; migration guide 12.6.17 -> 12.6.18). Same reasoning as above: the framework's exact
+  # 10.6.3 never intersected `<10.4.1`, so the tree already held a single 10.6.3 copy.
+  'nodemailer@<10.6.3': 10.6.3
 
   # REMOVED 2026-10-29: 'multer@>=2.0.0 <2.5.0': 2.5.0 (GHSA-q7qp-rjg7-q26m and the older
   # multer advisories). It was a LOCKSTEP entry mirroring the framework's, and nest-server 12.1.0
@@ -739,7 +743,15 @@ overrides:
   # disclosure via interceptors) and five medium advisories (migration guide 12.6.8 -> 12.6.9, §1).
   # Left at 7.30.1, this entry would keep cheerio's `^7.19.0` on the vulnerable 7.30.1 next to the
   # framework's 7.30.2. Check: `pnpm why undici` lists only 7.30.2.
-  'undici@>=7.0.0 <7.30.2': 7.30.2
+  # 2026-12-04: raised 7.30.2 -> 7.30.5, key with it — nest-server 12.6.18 declares 7.30.5 (migration guide
+  # 12.6.17 -> 12.6.18). nodejs/undici published thirteen repository advisories on 2026-12-04, all covering 7.30.2 and
+  # fixed in 7.30.4, seven of them high (e.g. GHSA-fgj4-8x8v-fqhm, TLS servername reused on cross-origin redirects;
+  # GHSA-h5rf-4xrf-76mc, a parser assertion ends the process from request() / fetch()); 7.30.5 adds only a RISC-V
+  # SIMD backport. Not in the global database yet, so `pnpm audit` stays green on 7.30.2. Left at 7.30.2, this
+  # entry would keep cheerio's `^7.19.0` on 7.30.2 next to the framework's 7.30.5. 7.30.5 is inside the
+  # release-age gate until 2026-12-05 13:05 UTC: see `minimumReleaseAgeExclude`. Check: `pnpm why undici` lists
+  # only 7.30.5.
+  'undici@>=7.0.0 <7.30.5': 7.30.5
 
   # Security: ip-address — Address4 decodes leading-zero octets as decimal
   # (GHSA-mwp4-54f8-5fhr, high, patched >=10.3.1), plus two moderates (CIDR
@@ -923,6 +935,11 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
+  # Security fix, added 2026-12-04 with nest-server 12.6.18 (mirrors its entry; migration guide 12.6.17 -> 12.6.18).
+  # undici 7.30.5 closes the thirteen repository advisories of 2026-12-04 that cover 7.30.2 (see the undici
+  # override). Published 2026-12-04 13:05 UTC, so `pnpm install --frozen-lockfile` (CI, Docker) refuses it until
+  # the version clears the gate. Inert from 2026-12-05 13:05 UTC: remove it at the next dependency change.
+  - 'undici@7.30.5'
   # 2026-11-04 (owner decision, same-day security fix with nest-server 12.3.1): better-auth 1.7.16 and
   # better-call 1.4.5, published 2026-11-03 and inside the 24 h gate until 2026-11-04 21:24 UTC.
   # better-auth 1.7.16 closes the twelve better-auth repository advisories of 2026-11-03 and pins
