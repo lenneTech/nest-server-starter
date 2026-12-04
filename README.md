@@ -221,12 +221,14 @@ The migration store reads the compiled configuration, and the environment where 
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `MIGRATE_FAILURE_POLICY` | `abort` | What a migration that **ran and failed** does. `abort` refuses the start, so the container never serves against a possibly half-applied schema. `warn` starts the server anyway. An unknown value falls back to `abort`. |
+| `MIGRATE_FAILURE_POLICY` | `abort` | What a migration that **ran and failed** does, and an image that bundles migrations but **holds no migrate CLI**. `abort` refuses the start, so the container never serves against a possibly half-applied or unmigrated schema. `warn` starts the server anyway. An unknown value falls back to `abort`. |
 | `MIGRATIONS_ALLOW_FAILURE` | unset | `true` is the per-deploy short form of `MIGRATE_FAILURE_POLICY=warn`. The long form wins when both are set. |
 
 A failed schema migration is otherwise indistinguishable from a good deploy: health check 200, the right commit on `/meta`, `turbo deploy --wait` converging — over an app working against empty collections Mongoose created at boot. So `abort` is the default, the same as in `@lenne.tech/nest-server`'s own entrypoint, and allowing failures is a deliberate exception for one deploy: set `MIGRATIONS_ALLOW_FAILURE=true`, and unset it once the migration is fixed.
 
-What never blocks the start: nothing bundled, no CLI in the image, and a recorded migration whose **file is gone** — migrations that ran everywhere are often pruned later, and the migrate CLI reports those as a warning (only `NSC__MIGRATE__STRICT=true` makes them an error).
+What never blocks the start: nothing bundled, and a recorded migration whose **file is gone** — migrations that ran everywhere are often pruned later, and the migrate CLI reports those as a warning (only `NSC__MIGRATE__STRICT=true` makes them an error).
+
+Migrations bundled but no migrate CLI in the image is a broken build, and the entrypoint refuses the start like a failed migration. It looks for the CLI in three places: `node_modules/.bin/migrate` (npm mode, the bin of `@lenne.tech/nest-server`), `dist/bin/migrate.js` (vendor mode, copied by `copy:bin`), and the framework's compiled CLI `dist/src/core/modules/migrate/cli/migrate-cli.js` (vendor mode, also without `copy:bin`). Rebuild the image, or set `MIGRATIONS_ALLOW_FAILURE=true` to start one deploy without the migrations. Earlier versions of the entrypoint skipped them silently and started.
 
 ## Debugging
 

@@ -8,21 +8,29 @@
 # without a TypeScript transpiler — @swc/core, which the source loader needs, is a
 # devDependency and gets pruned.
 #
-# The migrate CLI is looked up in both supported layouts:
+# The migrate CLI is looked up in these layouts; the first one found runs:
 #   npm mode     /app/node_modules/.bin/migrate  (bin of @lenne.tech/nest-server)
 #   vendor mode  $APP_DIST/bin/migrate.js        (shim copied into dist by copy:bin)
+#   vendor mode  $APP_DIST/src/core/modules/migrate/cli/migrate-cli.js (dist/core/… for a build
+#                flattened to rootDir src): the framework's own CLI, compiled with the project. It
+#                covers a vendored build without copy:bin and is loaded the way bin/migrate.js loads
+#                it (run_core_cli below).
 #
-# A MISSING migration step never blocks server start:
-#   - No migrations bundled? Nothing to do — a fresh database gets schema and indexes
-#     from Mongoose at boot, and first-run is handled by the SystemSetup module. On a SQL
-#     source (NSC__DATABASE__URL, nest-server 12.1.0+) the framework creates and evolves the
-#     tables at boot as the owner role (NSC__DATABASE__OWNER_URL), not in this script.
+# No migrations bundled never blocks server start: there is nothing to do. A fresh database gets
+# schema and indexes from Mongoose at boot, and first-run is handled by the SystemSetup module. On
+# a SQL source (NSC__DATABASE__URL, nest-server 12.1.0+) the framework creates and evolves the
+# tables at boot as the owner role (NSC__DATABASE__OWNER_URL), not in this script.
+#
+# Migrations bundled but NO CLI in any layout is a broken image, and it is treated like a failed
+# migration (below): the start is refused by default, MIGRATIONS_ALLOW_FAILURE=true starts anyway
+# for one deploy. Starting regardless would serve a schema that misses those migrations behind a
+# green health check, with new data written next to data that was never moved. Earlier versions
+# of this script skipped the migrations here and started.
 #
 # The state store is migrations-utils/migrate.js; it follows the configuration (database-url.js):
 # MongoDB through NSC__MONGOOSE__URI, or on PostgreSQL the OWNER role (NSC__DATABASE__OWNER_URL) —
 # the state then lives in the table `lt_migrations`, and a migration from
 # `pnpm run migrate:create:sql` runs with the owner's rights.
-#   - No CLI in the image? Skip instead of crash-looping the container.
 #
 # A migration that RAN AND FAILED aborts the start. A failed schema migration is otherwise
 # indistinguishable from a good deploy on every level anyone watches: health check 200,
@@ -95,6 +103,22 @@ run_migrations() {
   fi
 }
 
+# The framework's own CLI, loaded the way bin/migrate.js loads it — never as `node <file>`: the
+# CLI starts itself only behind a CommonJS `require.main === module` guard, so a compiled ES module
+# would exit 0 without migrating and the start would report "Migrations applied.". `node -e` puts
+# the file at argv[1], so the CLI's argv.slice(2) sees exactly `up --store … --migrations-dir …`.
+run_core_cli() {
+  node -e 'const cli = require(process.argv[1]); Promise.resolve((cli.runCli || cli.main)()).catch((error) => { console.error("Fatal error:", error); process.exitCode = 1; });' "$@"
+}
+
+CORE_MIGRATE=""
+for candidate in "$DIST/src/core/modules/migrate/cli/migrate-cli.js" "$DIST/core/modules/migrate/cli/migrate-cli.js"; do
+  if [ -f "$candidate" ]; then
+    CORE_MIGRATE="$candidate"
+    break
+  fi
+done
+
 echo "[entrypoint] Database migrations (on failure: $MIGRATE_FAILURE_POLICY)..."
 if [ ! -d "$DIST/migrations" ] || [ -z "$(ls -A "$DIST/migrations" 2>/dev/null)" ]; then
   echo "[entrypoint] no migrations bundled — skipping migrations."
@@ -102,8 +126,17 @@ elif [ -x "$MIGRATE_BIN" ]; then
   run_migrations "$MIGRATE_BIN"
 elif [ -f "$VENDOR_MIGRATE" ]; then
   run_migrations node "$VENDOR_MIGRATE"
+elif [ -n "$CORE_MIGRATE" ]; then
+  run_migrations run_core_cli "$CORE_MIGRATE"
+elif [ "$MIGRATE_FAILURE_POLICY" = "abort" ]; then
+  echo "[entrypoint] ERROR: migrations are bundled in $DIST/migrations, but the image holds no migrate CLI."
+  echo "[entrypoint] Looked for $MIGRATE_BIN (npm mode), $VENDOR_MIGRATE and $DIST/src/core/modules/migrate/cli/migrate-cli.js (vendor mode)."
+  echo "[entrypoint] Refusing to start without them: rebuild the image (npm mode: @lenne.tech/nest-server in dependencies; vendor mode: copy:bin)."
+  echo "[entrypoint] Or set MIGRATIONS_ALLOW_FAILURE=true for this deploy to start anyway."
+  exit 1
 else
-  echo "[entrypoint] migrate CLI not present in image — skipping migrations."
+  echo "[entrypoint] WARNING: migrations are bundled, but the image holds no migrate CLI — starting WITHOUT them (failures allowed for this deploy)."
+  echo "[entrypoint] Unset MIGRATIONS_ALLOW_FAILURE / MIGRATE_FAILURE_POLICY once the image is fixed."
 fi
 
 # The entry point differs by build layout, and guessing wrong yields a bare MODULE_NOT_FOUND plus a

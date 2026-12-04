@@ -1,10 +1,15 @@
 /**
  * Unit test for docker-entrypoint.sh — the API container entrypoint.
  *
- * A MISSING migration step must never crash-loop the container. Regression guard for the
- * "migrate: not found" / crash-loop bug that blocked the first deploy, and for the silent
- * skip that made migrations never run at all (nothing bundled / CLI looked up in the wrong
- * layout).
+ * No migrations bundled never blocks the start. Regression guard for the "migrate: not found" /
+ * crash-loop bug that blocked the first deploy, and for the silent skip that made migrations
+ * never run at all (nothing bundled / CLI looked up in the wrong layout).
+ *
+ * Migrations bundled but no migrate CLI in any layout (npm bin, the vendored dist/bin shim, the
+ * compiled core CLI) is a broken image and refuses the start by default, like a failed migration:
+ * starting would serve a schema without them behind a green health check. The core CLI is loaded
+ * the way bin/migrate.js loads it, because a compiled ES module started as `node <file>` exits 0
+ * without migrating — asserted below with an ESM stub that carries the real CLI's guard.
  *
  * A migration that RAN AND FAILED aborts the start by default (DEV-2728): a failed schema
  * migration is otherwise indistinguishable from a good deploy. MIGRATIONS_ALLOW_FAILURE=true
@@ -94,9 +99,22 @@ describe.skipIf(process.platform === 'win32')('docker-entrypoint.sh (migrations 
     expect(stdout).toContain(SERVER_MARKER);
   });
 
-  it('starts the server when the migrate CLI is absent in both layouts', () => {
-    const stdout = runEntrypoint({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
-    expect(stdout).toContain('migrate CLI not present in image — skipping migrations');
+  it('refuses to start by DEFAULT when migrations are bundled but no migrate CLI is in the image', () => {
+    const error = runEntrypointExpectingFailure({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
+    expect(error.status).toBe(1);
+    expect(error.stdout).toContain('migrations are bundled');
+    expect(error.stdout).toContain('the image holds no migrate CLI');
+    expect(error.stdout).toContain('MIGRATIONS_ALLOW_FAILURE=true');
+    expect(error.stdout).not.toContain(SERVER_MARKER);
+  });
+
+  it('starts without the bundled migrations when no CLI is in the image and MIGRATIONS_ALLOW_FAILURE=true', () => {
+    const stdout = runEntrypoint({
+      APP_DIST: dist,
+      MIGRATE_BIN: '/nonexistent/migrate',
+      MIGRATIONS_ALLOW_FAILURE: 'true',
+    });
+    expect(stdout).toContain('WARNING: migrations are bundled, but the image holds no migrate CLI');
     expect(stdout).toContain(SERVER_MARKER);
   });
 
@@ -223,5 +241,80 @@ describe.skipIf(process.platform === 'win32')('docker-entrypoint.sh (migrations 
     const stdout = runEntrypoint({ APP_DIST: dist, MIGRATE_BIN: bin });
     expect(stdout).toContain('__NPM_MIGRATE_RAN__');
     expect(stdout).not.toContain('__VENDOR_MIGRATE_RAN__');
+  });
+
+  describe('compiled core CLI (vendor mode without the dist/bin shim)', () => {
+    const coreCli = (root: string, ...prefix: string[]) => join(root, ...prefix, 'core', 'modules', 'migrate', 'cli');
+
+    it('runs an ES-module core CLI that would NOT start itself as `node <file>`', () => {
+      // The real CLI's guard: it starts itself only under CommonJS. Run directly as an ES module it
+      // exits 0 and does nothing, which the entrypoint would report as "Migrations applied.".
+      writeFileSync(join(dist, 'package.json'), '{ "type": "module" }\n');
+      mkdirSync(coreCli(dist, 'src'), { recursive: true });
+      const cliFile = join(coreCli(dist, 'src'), 'migrate-cli.js');
+      writeFileSync(
+        cliFile,
+        [
+          'const runCli = async () => { console.log("__CORE_MIGRATE_RAN__", process.argv.slice(2).join(" ")); };',
+          "if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) { void runCli(); }",
+          'export { runCli };',
+          '',
+        ].join('\n'),
+      );
+      // The trap this guards against: started directly, the stub runs nothing.
+      expect(execFileSync('node', [cliFile, 'up'], { encoding: 'utf-8' })).not.toContain('__CORE_MIGRATE_RAN__');
+
+      const stdout = runEntrypoint({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
+      expect(stdout).toContain('__CORE_MIGRATE_RAN__ up');
+      expect(stdout).toContain(`--store ${join(dist, 'migrations-utils', 'migrate.js')}`);
+      expect(stdout).toContain(`--migrations-dir ${join(dist, 'migrations')}`);
+      expect(stdout).toContain('[entrypoint] Migrations applied.');
+      expect(stdout).toContain(SERVER_MARKER);
+    });
+
+    it('runs a CommonJS core CLI of a flattened build (dist/core/…) once, through main() when it has no runCli', () => {
+      mkdirSync(coreCli(dist), { recursive: true });
+      writeFileSync(
+        join(coreCli(dist), 'migrate-cli.js'),
+        [
+          'const main = async () => { console.log("__CORE_MIGRATE_RAN__", process.argv.slice(2).join(" ")); };',
+          'if (require.main === module) { void main(); }',
+          'module.exports = { main };',
+          '',
+        ].join('\n'),
+      );
+
+      const stdout = runEntrypoint({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
+      expect(stdout.split('__CORE_MIGRATE_RAN__ up').length - 1).toBe(1);
+      expect(stdout).toContain('[entrypoint] Migrations applied.');
+      expect(stdout).toContain(SERVER_MARKER);
+    });
+
+    it('refuses to start when the core CLI fails, so its exit status is not lost', () => {
+      mkdirSync(coreCli(dist, 'src'), { recursive: true });
+      writeFileSync(
+        join(coreCli(dist, 'src'), 'migrate-cli.js'),
+        'module.exports = { runCli: async () => { throw new Error("__CORE_MIGRATE_FAILED__"); } };\n',
+      );
+
+      const error = runEntrypointExpectingFailure({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
+      expect(error.status).toBe(1);
+      expect(error.stdout).toContain('refusing to start against a possibly half-applied schema');
+      expect(error.stdout).not.toContain(SERVER_MARKER);
+    });
+
+    it('prefers the dist/bin shim over the core CLI when both are present', () => {
+      mkdirSync(join(dist, 'bin'), { recursive: true });
+      writeFileSync(join(dist, 'bin', 'migrate.js'), 'console.log("__VENDOR_MIGRATE_RAN__");\n');
+      mkdirSync(coreCli(dist, 'src'), { recursive: true });
+      writeFileSync(
+        join(coreCli(dist, 'src'), 'migrate-cli.js'),
+        'module.exports = { runCli: async () => { console.log("__CORE_MIGRATE_RAN__"); } };\n',
+      );
+
+      const stdout = runEntrypoint({ APP_DIST: dist, MIGRATE_BIN: '/nonexistent/migrate' });
+      expect(stdout).toContain('__VENDOR_MIGRATE_RAN__');
+      expect(stdout).not.toContain('__CORE_MIGRATE_RAN__');
+    });
   });
 });

@@ -133,7 +133,7 @@ docker build --build-arg API_DIR=projects/api -t api .
 
 **Key files:**
 - `Dockerfile` — 3-stage build (deps → build → production runner), Node 24 Alpine pinned by digest, non-root user, `HEALTHCHECK` on `/health-check`
-- `docker-entrypoint.sh` — Runs database migrations before server start via `migrate up`. A migration that **ran and failed** aborts the start by default; `MIGRATIONS_ALLOW_FAILURE=true` (long form `MIGRATE_FAILURE_POLICY=warn`) starts anyway, per deploy. A missing migration step never blocks the start, and neither does a recorded migration whose file was pruned (the migrate CLI only warns unless `NSC__MIGRATE__STRICT=true`)
+- `docker-entrypoint.sh` — Runs database migrations before server start via `migrate up`. A migration that **ran and failed** aborts the start by default; `MIGRATIONS_ALLOW_FAILURE=true` (long form `MIGRATE_FAILURE_POLICY=warn`) starts anyway, per deploy. The same policy covers an image that bundles migrations but holds no migrate CLI (npm bin, `dist/bin/migrate.js` from `copy:bin`, or in vendor mode the compiled core CLI, which the entrypoint loads like `bin/migrate.js` because an ES-module CLI started as `node <file>` exits 0 without migrating). No bundled migrations never block the start, and neither does a recorded migration whose file was pruned (the migrate CLI only warns unless `NSC__MIGRATE__STRICT=true`)
 - `.dockerignore` — Keeps build context lean
 
 **Environment:** The migration store (`migrations-utils/migrate.js` → `database-url.js`) reads the compiled
