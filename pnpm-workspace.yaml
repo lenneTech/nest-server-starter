@@ -129,10 +129,27 @@ auditConfig:
   # together:
   #   - GHSA-3g3m-2fjr-6pw4
   #   GHSA-3g3m-2fjr-6pw4: 'rimraf@6.1.3 cannot use 14.0.2'
+  # 2026-12-02 (starter 12.6.16): the override is gone because rimraf 6.1.4 requests glob ^14.0.3 itself;
+  # no glob 9 – 14.0.1 is left, so this entry stays retired.
   ignoreGhsas:
     - GHSA-g3hv-75wg-m249
+    # ACTIVE since 2026-12-02 on release/12.6.x (starter 12.6.16), mirroring nest-server 12.6.16 and the
+    # owner decision of 2026-11-14 (treat it like GHSA-g3hv-75wg-m249). GHSA-c859-jr93-m5j4 (minimatch
+    # >= 7.4.0 <= 11.0.7, moderate, the output of `minimatch.escape()` matches more or less than the literal
+    # input; in GitHub's global database since 2026-12-01). The fix exists only in 11.0.8, and 10.2.6 is the
+    # newest 10.x. Its consumers are the same as for GHSA-g3hv-75wg-m249, each on its newest release without
+    # minimatch 11: @nestjs/cli 12.0.11 pins 10.2.6 exactly, @ts-morph/common 0.29.0 (via ts-morph, a
+    # dependency of @lenne.tech/nest-server and @nestjs/graphql) and nodemon 3.1.14 need ^10, @swc/cli 0.8.2
+    # needs ^9. An override across the major is ruled out by the fixed-target rule. None of them calls
+    # `escape()` (verified 2026-12-02); every path matches patterns the DEVELOPER writes, never request
+    # input. rimraf's glob 14.0.7 takes minimatch 11.0.10, outside the range.
+    # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once minimatch reaches production through any
+    # parent other than @ts-morph/common.
+    - GHSA-c859-jr93-m5j4
   unusableFixConsumers:
     GHSA-g3hv-75wg-m249: '@nestjs/cli@12.0.11 + @swc/cli@0.8.2 + @ts-morph/common@0.29.0 + nodemon@3.1.14 cannot use 11.0.1'
+    GHSA-c859-jr93-m5j4: '@nestjs/cli@12.0.11 + @swc/cli@0.8.2 + @ts-morph/common@0.29.0 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -571,7 +588,11 @@ overrides:
   # without that measurement. nuxt-base-template carries the same key; in a generated monorepo both
   # are hoisted into the root and agree. Drop the entry once rimraf requests glob 14 itself: the
   # child range makes it inert then, and `check-overrides.mjs` reports it.
-  'rimraf>glob@<14.0.2': 14.0.3
+  # REMOVED 2026-12-02 (starter 12.6.16): 'rimraf>glob@<14.0.2': 14.0.3. rimraf 6.1.4 requests glob
+  # ^14.0.3 itself, so the removal condition above is met. Its target had become a liability: glob
+  # 14.0.3 sits inside GHSA-qxr8-q827-836c (fixed in 14.0.6) and pulled minimatch 11.0.4, inside
+  # GHSA-cf2h-pxjq-68xw (high), GHSA-hqmv-qgp3-jx75 and GHSA-c859-jr93-m5j4 (all fixed by 11.0.8).
+  # Re-resolved without the entry, rimraf takes the newest glob 14 and that glob a fixed minimatch 11.
 
   # REMOVED 2026-10-24: 'postcss@<8.5.30': 8.5.30 (GHSA-r28c-9q8g-f849 floor, dev/test only via
   # vitest > vite > postcss; raised in lockstep with nest-server, which dropped it in 12.0.0).

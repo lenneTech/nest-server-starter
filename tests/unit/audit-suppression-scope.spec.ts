@@ -35,6 +35,8 @@ const ROOT = join(import.meta.dirname, '../..');
  *   dependency of @lenne.tech/nest-server and @nestjs/graphql), which matches globs the developer writes. The argument
  *   is "no request input reaches the matcher", and it holds only for that parent, so any other production parent
  *   voids it (`prodVia`) — in this tree and in every project generated from it.
+ * - GHSA-c859-jr93-m5j4 (minimatch), since 2026-12-02: the same consumers and the same argument as GHSA-g3hv-75wg-m249,
+ *   fixed only in minimatch 11.0.8; guarded the same way (`prodVia`).
  *
  * Empty from 2026-10-24 until then. GHSA-vfj7-8cjw-p6xm (braces, since 2026-10-03) had an entry here, an
  * advisory with NO patched release at all, reached only through dev tooling. GitHub withdrew it
@@ -87,6 +89,7 @@ const ROOT = join(import.meta.dirname, '../..');
  */
 const DEV_ONLY_SUPPRESSIONS: { ghsa: string; pkg: string; prodVia?: string; vulnerableInProd: RegExp }[] = [
   { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
+  { ghsa: 'GHSA-c859-jr93-m5j4', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
 ];
 
 /**

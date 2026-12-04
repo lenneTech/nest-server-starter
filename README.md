@@ -228,7 +228,7 @@ Example configuration for deploy.party (productive):
 | Name                 | api                                                |
 | URL                  | api.my-domain.com                                  |
 | Type                 | Node                                               |
-| Base image           | node:20                                            |
+| Base image           | node:24.22.3                                       |
 | Custom image command | RUN apt-get install -y tzdata curl                 |
 |                      | ENV TZ Europe/Berlin                               |
 | Base directory       | ./projects/api                                     |
