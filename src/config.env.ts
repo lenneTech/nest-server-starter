@@ -180,8 +180,21 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  * | `'public'`      | open: anyone may read and write                          |
  * | `'authenticated'` | login-restricted: every signed-in user                  |
  * | `'owner'`       | per-user: only the uploader, plus ADMIN                  |
- * | `'tenant'`      | per-tenant: only the own validated tenant, plus ADMIN    |
+ * | `'tenant'`      | per-tenant: only members of the file's tenant, plus ADMIN* |
  * | `'custom'`      | the default — you write `checkRights()` yourself         |
+ *
+ * `'tenant'` needs `multiTenancy`. From nest-server 12.13.0 on, the file routes take the tenant from the tenant
+ * header (a tenant the caller is no member of answers 403), else from the selection cookie below, else from the
+ * caller's only membership. *ADMIN reads every tenant's files only while `multiTenancy.adminBypass` is not `false`.
+ * An `<img src>` or a download link cannot send the header, so for a user with several tenants it answers 404. The
+ * API's selection cookie, off by default, closes that gap; it is a selection, never a right:
+ *
+ *   multiTenancy: {
+ *     // remembers the tenant of the last validated tenant header, HttpOnly on the API's own host ('lt-tenant-id')
+ *     selectionCookie: true,
+ *   },
+ *
+ * Details: nest-server migration-guides/12.12.x-to-12.13.x.md, §1 to §3.
  *
  * `'owner'` is exactly what this project's override does, including the parts that are easy to get
  * wrong (fail closed without a user, require `metadata.ownerId` to be PRESENT, cover the by-name
