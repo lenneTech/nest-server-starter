@@ -12,6 +12,17 @@ export class Meta extends CoreModel {
   // ===================================================================================================================
 
   /**
+   * Build number (CI pipeline counter) the running API image was built in.
+   *
+   * Baked into the image at build time (Docker `APP_VERSION_BUILD` ARG; the deploy pipeline, e.g. the
+   * lt-monorepo CI, passes the pipeline counter). Always increases and travels with the image through
+   * a promotion; `version` then reads `<Major>.<Minor>.<Build>`. Empty for local builds.
+   */
+  @Field({ description: 'Build number (CI pipeline counter) of the running API build', nullable: true })
+  @Restricted(RoleEnum.S_EVERYONE)
+  build?: string;
+
+  /**
    * Git commit SHA the running API build was produced from.
    *
    * Baked into the image at build time (Docker `APP_VERSION_COMMIT` ARG, fed
@@ -48,7 +59,8 @@ export class Meta extends CoreModel {
   package: string;
 
   /**
-   * Version of API
+   * Version of API for people: `<Major>.<Minor>.<Build>` when the image carries a build number,
+   * otherwise the version from meta.json
    */
   @Field({ description: 'Version of API' })
   @Restricted(RoleEnum.S_EVERYONE)

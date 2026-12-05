@@ -119,6 +119,11 @@ ENV NODE_ENV=production
 # CI commit SHA via docker build args; defaults to "unknown" for local builds.
 ARG APP_VERSION_COMMIT=unknown
 ENV APP_VERSION_COMMIT=$APP_VERSION_COMMIT
+# Build number for people (the CI pipeline counter; the deploy pipeline passes it, e.g. the lt-monorepo CI).
+# GET /meta and /health-check then report it and show the version as <Major>.<Minor>.<Build>.
+# Empty for local builds: the version stays as in meta.json.
+ARG APP_VERSION_BUILD=
+ENV APP_VERSION_BUILD=$APP_VERSION_BUILD
 
 # Non-root user
 RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001

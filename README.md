@@ -205,6 +205,23 @@ docker build --build-arg API_DIR=projects/api -t api .
 2. **Stage 2 (build):** Compiles TypeScript, removes devDependencies
 3. **Stage 3 (runner):** Minimal Alpine image, non-root user, runs migrations on startup
 
+### Build identity
+
+Two build args identify the running build. The CI sets both; locally they stay empty:
+
+| Build arg | Value | Reported as |
+|---|---|---|
+| `APP_VERSION_COMMIT` | the CI commit SHA | `commit` in `GET /meta` and the `/health-check` build indicator (machines compare it) |
+| `APP_VERSION_BUILD` | the CI pipeline counter (`CI_PIPELINE_IID`) | `build`, and `version` becomes `<Major>.<Minor>.<Build>` |
+
+Major.Minor come from `src/meta.json` and are raised by hand in the change that warrants it; the build number
+takes the patch position. The deploy pipeline passes both, the lt-monorepo CI on TurboOps for example. Nothing is
+committed back for a version: no release commit, no tag, no token.
+
+```bash
+docker build --build-arg APP_VERSION_COMMIT=$CI_COMMIT_SHA --build-arg APP_VERSION_BUILD=$CI_PIPELINE_IID -t api .
+```
+
 ### Files
 
 | File | Purpose |

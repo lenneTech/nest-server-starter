@@ -1,4 +1,4 @@
-import { ConfigService, getCommit, UNKNOWN_COMMIT } from '@lenne.tech/nest-server';
+import { composeVersion, ConfigService, getBuild, getCommit, UNKNOWN_COMMIT } from '@lenne.tech/nest-server';
 import { Injectable } from '@nestjs/common';
 
 import metaData from '../../../meta.json' with { type: 'json' };
@@ -23,12 +23,16 @@ export class MetaService {
    * Is used by MetaResolver AND ServerController!
    */
   async get(): Promise<Meta> {
+    // Build number from the image (APP_VERSION_BUILD, see Dockerfile); the framework helpers keep
+    // this identical to what the /health-check build indicator reports.
+    const build = getBuild();
     return Meta.map({
+      build,
       commit: this.getCommit(),
       environment: this.configService.config.env,
       package: metaData.name,
       title: metaData.description,
-      version: metaData.version,
+      version: composeVersion(metaData.version, build),
     });
   }
 
