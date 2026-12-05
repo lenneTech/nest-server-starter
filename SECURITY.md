@@ -53,9 +53,10 @@ path, record that explicitly and state what to re-check after a dependency bump.
 retired assessments kept as comments there follow that shape — copy it: `GHSA-vfj7-8cjw-p6xm`
 (withdrawn by GitHub on 2026-10-23), `GHSA-gcqx-w48m-w2h4` (deepmerge, active from 2026-11-03,
 withdrawn by GitHub on 2026-11-16, removed with 11.46.6) and `GHSA-ch52-4w7c-c8xp`. On this
-maintenance line four entries are active, all third-claim residuals: `GHSA-g3hv-75wg-m249`
+maintenance line five entries are active, all third-claim residuals: `GHSA-g3hv-75wg-m249`
 (minimatch) and `GHSA-3g3m-2fjr-6pw4` (glob, under `@nestjs/cli` 11) since 2026-11-03,
-`GHSA-qxr8-q827-836c` (glob, under `@nestjs/cli` 11) since 2026-12-01 (11.46.8), and
+`GHSA-qxr8-q827-836c` (glob, under `@nestjs/cli` 11) since 2026-12-01 (11.46.8),
+`GHSA-c6wh-w8c3-cv3g` (glob, under `@nestjs/cli` 11) since 2026-12-05 (11.46.11), and
 `GHSA-c859-jr93-m5j4` (minimatch) since 2026-12-01: minimatch reaches the production tree
 through `@ts-morph/common` only, and the scope spec fails as soon as any other production parent
 appears.

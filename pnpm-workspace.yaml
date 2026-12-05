@@ -148,6 +148,16 @@ auditConfig:
     # check:overrides fails with RE-TEST once a consumer moves or a fix reaches a line the CLI can use, and
     # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
     - GHSA-qxr8-q827-836c
+    # ACTIVE since 2026-12-05 on release/11.x (starter 11.46.11), mirroring nest-server 11.46.11 (migration
+    # guide 11.46.10 -> 11.46.11, §2). GHSA-c6wh-w8c3-cv3g (glob <= 14.0.5, moderate, an absolute `ignore`
+    # pattern is silently bypassed when the `root`/`cwd` path contains braces), in GitHub's global database
+    # since 2026-12-04 21:47 UTC. The fix exists only in glob 14.0.6, and @nestjs/cli 11.0.24 (the newest 11.x)
+    # pins glob 13.0.6 exactly; rimraf's glob already resolves 14.0.6. Same consumer and same argument as
+    # GHSA-qxr8-q827-836c: an override across the major is ruled out by the fixed-target rule, and the CLI's glob
+    # matches the developer's own build patterns in the developer's own directories, never request input.
+    # check:overrides fails with RE-TEST once a consumer moves or a fix reaches a line the CLI can use, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
+    - GHSA-c6wh-w8c3-cv3g
     # ACTIVE since 2026-12-01 on release/11.x: the owner decision of 2026-11-14 (treat it like
     # GHSA-g3hv-75wg-m249, on main and on this line), applied once GitHub's global database listed the
     # advisory on 2026-12-01; before that, check:overrides could not verify it. GHSA-c859-jr93-m5j4
@@ -167,6 +177,7 @@ auditConfig:
     GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
+    GHSA-c6wh-w8c3-cv3g: '@nestjs/cli@11.0.24 cannot use 14.0.6'
     GHSA-c859-jr93-m5j4: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
@@ -618,7 +629,12 @@ overrides:
   # only (rimraf). glob requests `^11.0.x`, which intersects the key, so this pins the newest 11.x. A
   # separate key for the 11.x line: the 9.x -> 10.x lift above must not touch it, and this key must not
   # touch 10.x. Mirrors the entry on the starter's main. Remove once glob requests minimatch >= 11.0.8.
-  'minimatch@>=11.0.0 <11.0.8': 11.0.8
+  # 2026-12-05 (nest-server 11.46.11): raised 11.0.8 -> 11.0.10, key with it, mirrors nest-server 11.46.11
+  # (migration guide 11.46.10 -> 11.46.11, §2). GHSA-3924-r96c-gp9w (low, minimatch >= 11.0.6 <= 11.0.9,
+  # "Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache", fixed in 11.0.10) reached
+  # GitHub's global database on 2026-12-04 21:52 UTC, so `pnpm audit` reported the 11.0.8 this entry pinned on
+  # the rimraf > glob 14.0.6 path. 11.0.10 was published 2026-11-30, past the release-age gate. Dev tooling only.
+  'minimatch@>=11.0.0 <11.0.10': 11.0.10
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency

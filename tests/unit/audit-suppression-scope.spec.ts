@@ -36,6 +36,8 @@ const ROOT = join(__dirname, '../..');
  *   tooling only — any glob in the production tree voids it.
  * - GHSA-qxr8-q827-836c (glob, via @nestjs/cli 11), since 11.46.8: the same consumer and the same argument as
  *   GHSA-3g3m-2fjr-6pw4, fixed only in glob 14.0.6.
+ * - GHSA-c6wh-w8c3-cv3g (glob, via @nestjs/cli 11), since 11.46.11: the same consumer and the same argument again,
+ *   fixed only in glob 14.0.6.
  * - GHSA-g3hv-75wg-m249 (minimatch): reaches production through exactly ONE parent, `@ts-morph/common` (ts-morph, a
  *   dependency of @lenne.tech/nest-server and @nestjs/graphql), which matches globs the developer writes. The argument
  *   is "no request input reaches the matcher", and it holds only for that parent, so any other production parent
@@ -95,6 +97,7 @@ const ROOT = join(__dirname, '../..');
 const DEV_ONLY_SUPPRESSIONS: { ghsa: string; pkg: string; prodVia?: string; vulnerableInProd: RegExp }[] = [
   { ghsa: 'GHSA-3g3m-2fjr-6pw4', pkg: 'glob', vulnerableInProd: /glob@/ },
   { ghsa: 'GHSA-qxr8-q827-836c', pkg: 'glob', vulnerableInProd: /glob@/ },
+  { ghsa: 'GHSA-c6wh-w8c3-cv3g', pkg: 'glob', vulnerableInProd: /glob@/ },
   { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
   { ghsa: 'GHSA-c859-jr93-m5j4', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
 ];
