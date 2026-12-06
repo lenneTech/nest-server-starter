@@ -57,9 +57,9 @@ maintenance line five entries are active, all third-claim residuals: `GHSA-g3hv-
 (minimatch) and `GHSA-3g3m-2fjr-6pw4` (glob, under `@nestjs/cli` 11) since 2026-11-03,
 `GHSA-qxr8-q827-836c` (glob, under `@nestjs/cli` 11) since 2026-12-01 (11.46.8),
 `GHSA-c6wh-w8c3-cv3g` (glob, under `@nestjs/cli` 11) since 2026-12-05 (11.46.11), and
-`GHSA-c859-jr93-m5j4` (minimatch) since 2026-12-01: minimatch reaches the production tree
-through `@ts-morph/common` only, and the scope spec fails as soon as any other production parent
-appears.
+`GHSA-c859-jr93-m5j4` (minimatch) since 2026-12-01. The two minimatch entries cover dev tooling only
+(`@swc/cli`, nodemon, glob 13 under `@nestjs/cli`): since 11.46.12 the production tree carries minimatch 11.0.10
+only, and the scope spec fails as soon as an affected minimatch appears there.
 
 ### Before the third claim: can a patch make the fix usable?
 

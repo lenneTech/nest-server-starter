@@ -38,12 +38,13 @@ const ROOT = join(__dirname, '../..');
  *   GHSA-3g3m-2fjr-6pw4, fixed only in glob 14.0.6.
  * - GHSA-c6wh-w8c3-cv3g (glob, via @nestjs/cli 11), since 11.46.11: the same consumer and the same argument again,
  *   fixed only in glob 14.0.6.
- * - GHSA-g3hv-75wg-m249 (minimatch): reaches production through exactly ONE parent, `@ts-morph/common` (ts-morph, a
- *   dependency of @lenne.tech/nest-server and @nestjs/graphql), which matches globs the developer writes. The argument
- *   is "no request input reaches the matcher", and it holds only for that parent, so any other production parent
- *   voids it (`prodVia`) — in this tree and in every project generated from it.
+ * - GHSA-g3hv-75wg-m249 (minimatch): dev tooling only (nodemon, @swc/cli, glob 13 under @nestjs/cli). Until 11.46.12 it
+ *   reached production through `@ts-morph/common` (ts-morph, a dependency of @lenne.tech/nest-server and @nestjs/graphql),
+ *   guarded here in the `prodVia` form; @ts-morph/common 0.29.1 moved to minimatch 11, so no affected minimatch
+ *   (< 11.0.1) may appear in the production tree at all any more — in this tree and in every project generated from it
+ *   (same change as on the starter main).
  * - GHSA-c859-jr93-m5j4 (minimatch), since 2026-12-01: the same consumers and the same argument as GHSA-g3hv-75wg-m249,
- *   fixed only in minimatch 11.0.8; guarded the same way (`prodVia`).
+ *   fixed only in minimatch 11.0.8; no affected minimatch (>= 7.4.0 <= 11.0.7) may appear in the production tree.
  *
  * Empty from 2026-10-24 until then. GHSA-vfj7-8cjw-p6xm (braces, since 2026-10-03) had an entry here, an
  * advisory with NO patched release at all, reached only through dev tooling. GitHub withdrew it
@@ -98,8 +99,14 @@ const DEV_ONLY_SUPPRESSIONS: { ghsa: string; pkg: string; prodVia?: string; vuln
   { ghsa: 'GHSA-3g3m-2fjr-6pw4', pkg: 'glob', vulnerableInProd: /glob@/ },
   { ghsa: 'GHSA-qxr8-q827-836c', pkg: 'glob', vulnerableInProd: /glob@/ },
   { ghsa: 'GHSA-c6wh-w8c3-cv3g', pkg: 'glob', vulnerableInProd: /glob@/ },
-  { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
-  { ghsa: 'GHSA-c859-jr93-m5j4', pkg: 'minimatch', prodVia: '@ts-morph/common', vulnerableInProd: /minimatch@/ },
+  // Vulnerable range is < 11.0.1; the production tree carries minimatch 11 only (via @ts-morph/common 0.29.1).
+  { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', vulnerableInProd: /minimatch@(?:\d|10)\.|minimatch@11\.0\.0\b/ },
+  // Vulnerable range is >= 7.4.0 <= 11.0.7; the production tree carries minimatch 11.0.10 only.
+  {
+    ghsa: 'GHSA-c859-jr93-m5j4',
+    pkg: 'minimatch',
+    vulnerableInProd: /minimatch@(?:[7-9]|10)\.|minimatch@11\.0\.[0-7]\b/,
+  },
 ];
 
 /**

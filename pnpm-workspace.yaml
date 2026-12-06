@@ -121,9 +121,11 @@ auditConfig:
     # 2026-11-06 (nest-server 11.43.7): GitHub narrowed the minimatch range to >= 7.0.0, so
     # fork-ts-checker-webpack-plugin 9.1.0 (minimatch ^3, 3.1.5 resolved) no longer pulls an affected
     # version and left the declaration.
+    # 2026-12-06 (starter 11.46.12, dependency refresh): @ts-morph/common 0.29.1 requests minimatch ^11.0.1 (11.0.10
+    # resolved), so it left the declaration and the production tree no longer carries an affected minimatch
+    # (same change as on the starter main). The remaining consumers of 10.2.6 are dev tooling only.
     # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
-    # tests/unit/audit-suppression-scope.spec.ts fails once minimatch reaches production through any
-    # parent other than @ts-morph/common.
+    # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
     - GHSA-g3hv-75wg-m249
     # ACTIVE since 2026-11-03 on release/11.x (starter 11.43.4): the starter main's owner decision of
     # 2026-11-01 (mirroring nest-server's entries of 2026-10-31, DEV-3899), applied to this line.
@@ -169,16 +171,18 @@ auditConfig:
     # 11.0.24, does not call it; verified 2026-12-01), and every path matches patterns the DEVELOPER writes,
     # never request input. minimatch 3.1.5 (fork-ts-checker-webpack-plugin) is below the range, and rimraf's
     # glob 14.0.6 takes 11.0.8 through the 11.x entry in `overrides`.
+    # 2026-12-06 (starter 11.46.12, dependency refresh): @ts-morph/common 0.29.1 requests minimatch ^11.0.1 (11.0.10
+    # resolved), so it left the declaration and the production tree no longer carries an affected minimatch
+    # (same change as on the starter main). The remaining consumers of 10.2.6 are dev tooling only.
     # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
-    # tests/unit/audit-suppression-scope.spec.ts fails once minimatch reaches production through any
-    # parent other than @ts-morph/common.
+    # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
     - GHSA-c859-jr93-m5j4
   unusableFixConsumers:
-    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
+    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
     GHSA-c6wh-w8c3-cv3g: '@nestjs/cli@11.0.24 cannot use 14.0.6'
-    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.1 + @ts-morph/common@0.29.0 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
+    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.1 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -790,9 +794,9 @@ overrides:
   # fixed in 7.30.4, seven of them high (e.g. GHSA-fgj4-8x8v-fqhm, TLS servername reused on cross-origin redirects;
   # GHSA-h5rf-4xrf-76mc, a parser assertion ends the process from request() / fetch()); 7.30.5 adds only a RISC-V
   # SIMD backport. Not in the global database yet, so `pnpm audit` stays green on 7.30.2. Left at 7.30.2, this
-  # entry would keep cheerio's `^7.19.0` on 7.30.2 next to the framework's 7.30.5. 7.30.5 is inside the
-  # release-age gate until 2026-12-05 13:05 UTC: see `minimumReleaseAgeExclude`. Check: `pnpm why undici` lists
-  # only 7.30.5.
+  # entry would keep cheerio's `^7.19.0` on 7.30.2 next to the framework's 7.30.5. 7.30.5 cleared the
+  # release-age gate on 2026-12-05 13:05 UTC (its exclude entry is gone since 2026-12-06). Check: `pnpm why undici`
+  # lists only 7.30.5.
   'undici@>=7.0.0 <7.30.5': 7.30.5
 
   # Security: ip-address — Address4 decodes leading-zero octets as decimal
@@ -1004,11 +1008,8 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
-  # Security fix, added 2026-12-04 with nest-server 11.46.10 (mirrors its entry; migration guide 11.46.9 -> 11.46.10).
-  # undici 7.30.5 closes the thirteen repository advisories of 2026-12-04 that cover 7.30.2 (see the undici
-  # override). Published 2026-12-04 13:05 UTC, so `pnpm install --frozen-lockfile` (CI, Docker) refuses it until
-  # the version clears the gate. Inert from 2026-12-05 13:05 UTC: remove it at the next dependency change.
-  - 'undici@7.30.5'
+  # 2026-12-06: removed 'undici@7.30.5' (added 2026-12-04, security fix): the version cleared the release-age
+  # gate on 2026-12-05 13:05 UTC, so the entry was inert. Mirrors nest-server.
   # 2026-08-22: removed six machine-written entries left behind by `pnpm audit --fix`
   # during the 11.33.0 bump — '@nestjs/common@11.1.29', '@nestjs/core@11.1.29' and
   # '@nestjs/platform-express@11.1.29', each listed TWICE. The project now declares
