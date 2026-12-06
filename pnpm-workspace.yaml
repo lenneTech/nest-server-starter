@@ -748,9 +748,9 @@ overrides:
   # fixed in 7.30.4, seven of them high (e.g. GHSA-fgj4-8x8v-fqhm, TLS servername reused on cross-origin redirects;
   # GHSA-h5rf-4xrf-76mc, a parser assertion ends the process from request() / fetch()); 7.30.5 adds only a RISC-V
   # SIMD backport. Not in the global database yet, so `pnpm audit` stays green on 7.30.2. Left at 7.30.2, this
-  # entry would keep cheerio's `^7.19.0` on 7.30.2 next to the framework's 7.30.5. 7.30.5 is inside the
-  # release-age gate until 2026-12-05 13:05 UTC: see `minimumReleaseAgeExclude`. Check: `pnpm why undici` lists
-  # only 7.30.5.
+  # entry would keep cheerio's `^7.19.0` on 7.30.2 next to the framework's 7.30.5. 7.30.5 cleared the
+  # release-age gate on 2026-12-05 13:05 UTC (its exclude entry is gone since 2026-12-06). Check: `pnpm why undici`
+  # lists only 7.30.5.
   'undici@>=7.0.0 <7.30.5': 7.30.5
 
   # Security: ip-address — Address4 decodes leading-zero octets as decimal
@@ -935,11 +935,8 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
-  # Security fix, added 2026-12-04 with nest-server 12.6.18 (mirrors its entry; migration guide 12.6.17 -> 12.6.18).
-  # undici 7.30.5 closes the thirteen repository advisories of 2026-12-04 that cover 7.30.2 (see the undici
-  # override). Published 2026-12-04 13:05 UTC, so `pnpm install --frozen-lockfile` (CI, Docker) refuses it until
-  # the version clears the gate. Inert from 2026-12-05 13:05 UTC: remove it at the next dependency change.
-  - 'undici@7.30.5'
+  # 2026-12-06: removed 'undici@7.30.5' (added 2026-12-04, security fix): the version cleared the release-age
+  # gate on 2026-12-05 13:05 UTC, so the entry was inert. Mirrors nest-server (gone there since 12.6.20).
   # 2026-11-04 (owner decision, same-day security fix with nest-server 12.3.1): better-auth 1.7.16 and
   # better-call 1.4.5, published 2026-11-03 and inside the 24 h gate until 2026-11-04 21:24 UTC.
   # better-auth 1.7.16 closes the twelve better-auth repository advisories of 2026-11-03 and pins
