@@ -194,7 +194,12 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  *     selectionCookie: true,
  *   },
  *
- * Details: nest-server migration-guides/12.12.x-to-12.13.x.md, §1 to §3.
+ * From nest-server 12.15.1 on, `'tenant'` refuses a member's upload that resolves no tenant (TUS and `createFile()`)
+ * with 403 `#LTNS_0108`, instead of storing a file no member could read. `AvatarController` has no
+ * `@ResolveTenantSelection()`, so only the tenant header sets the tenant there: send it, add the decorator to the
+ * route, or pass `metadata: { tenantId }`, before you switch.
+ *
+ * Details: nest-server migration-guides/12.12.x-to-12.13.x.md, §1 to §3, and 12.15.0-to-12.15.1.md, §3.
  *
  * `'owner'` is exactly what this project's override does, including the parts that are easy to get
  * wrong (fail closed without a user, require `metadata.ownerId` to be PRESENT, cover the by-name

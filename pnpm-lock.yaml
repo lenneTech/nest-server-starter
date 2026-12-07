@@ -45,8 +45,8 @@ importers:
         specifier: 1.7.29
         version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.0)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 12.15.0
-        version: 12.15.0(0473bfdd5fd3145d7fb4be7939f30b69)
+        specifier: 12.15.1
+        version: 12.15.1(0473bfdd5fd3145d7fb4be7939f30b69)
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -656,8 +656,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@12.15.0':
-    resolution: {integrity: sha512-fBwzZhULL0vKrcVIIB1AP8cA1KWKqcAqEypnDfLM6mYgSsxmIECqPFq//zw/k1RxtO9KCsNH3eK8mtFirTK2qg==}
+  '@lenne.tech/nest-server@12.15.1':
+    resolution: {integrity: sha512-D3kYM7o9MURulIb2H0/4jFtxmp9ewLMmRMBJkkkQ9qJwMbxBsfzHEXus7Sonzwm0IywfH/skwSRPHMmKJhizeQ==}
     engines: {node: '>= 22.15', pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -1772,8 +1772,8 @@ packages:
   '@thednp/position-observer@1.2.0':
     resolution: {integrity: sha512-f1cWQCMhtnpW/XbxJE7rg9Y4QUQyv2LQNIfdGx0Pv4FQ/tLt95tVA4ciblH1ya/kSncfY3LaJ7oYEjUrNlxC7g==}
 
-  '@thednp/shorty@2.1.0':
-    resolution: {integrity: sha512-TdJgUURt2sN+g01oTlLCo26v0QTxEpqDXbwspQSd7DpyMnA0Y75aHmc+UicQtJ5fFmbhGxdkepOIKJzzjpc/1A==}
+  '@thednp/shorty@2.1.1':
+    resolution: {integrity: sha512-2Hnalh7Gw58K+PXesyJ3Gv9Ctg7gxn86HzxptY01zaEf0Jfwdf77NG8VwvOzEJnVBygMzeHOwmI0ncpom1JuRg==}
 
   '@tokenizer/inflate@0.4.1':
     resolution: {integrity: sha512-2mAv+8pkG6GIZiF1kNg1jAjh27IDxEPKwdGul3snfztFerfPGI1LjDezZp3i7BElXompqEtPmoPx6c2wgtWsOA==}
@@ -5151,7 +5151,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@12.15.0(0473bfdd5fd3145d7fb4be7939f30b69)':
+  '@lenne.tech/nest-server@12.15.1(0473bfdd5fd3145d7fb4be7939f30b69)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.15.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.15.0)(supports-color@5.5.0))(express@5.3.0(supports-color@5.5.0))
@@ -6002,7 +6002,7 @@ snapshots:
 
   '@thednp/position-observer@1.2.0': {}
 
-  '@thednp/shorty@2.1.0': {}
+  '@thednp/shorty@2.1.1': {}
 
   '@tokenizer/inflate@0.4.1(supports-color@5.5.0)':
     dependencies:
@@ -6458,7 +6458,7 @@ snapshots:
     dependencies:
       '@thednp/event-listener': 2.1.0
       '@thednp/position-observer': 1.2.0
-      '@thednp/shorty': 2.1.0
+      '@thednp/shorty': 2.1.1
 
   brace-expansion@5.1.0:
     dependencies:
