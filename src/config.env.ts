@@ -654,8 +654,11 @@ function deployedConfig(
     // #endregion graphql
     healthCheck: PROJECT_HEALTH_CHECK,
     ignoreSelectionsForPopulate: true,
-    // Logs the stack of every HttpException at `debug`, so on deployed stages only with NEST_LOG_LEVEL=debug
-    // (resolveLogLevels() below). Errors that are no HttpException still reach the log at `error`, with stack.
+    // Logs refused requests at `debug`, so on deployed stages only with NEST_LOG_LEVEL=debug (resolveLogLevels()
+    // below). Since nest-server 12.15.2: a 404 not at all, any other 4xx as one line, a 5xx as that line plus its
+    // stack. Per status class: `{ notFound, clientError, serverError }` with false / 'line' / 'stack' / true, e.g.
+    // `logExceptions: { notFound: 'line' }` to see probes, or per deployment NSC__LOG_EXCEPTIONS__NOT_FOUND=line.
+    // Errors that are no HttpException still reach the log at `error`, with stack.
     logExceptions: true,
     // mongoose.uri comes from NSC__MONGOOSE__URI (no fallback in deployed envs; not needed on PostgreSQL)
     permissions: true,
@@ -813,6 +816,7 @@ function localConfig(
     // hostname unset → framework default 0.0.0.0; override via BIND_ADDRESS for parallel projects on same port
     hostname: process.env.BIND_ADDRESS,
     ignoreSelectionsForPopulate: true,
+    // 404s are not logged (nest-server 12.15.2); `{ notFound: 'line' }` shows them, see deployedConfig()
     logExceptions: true,
     // Left out on PostgreSQL: a configured `mongoose` would connect a MongoDB beside it (source `mongoose`)
     ...(database ? {} : { mongoose: localMongoose(options.dbName) }),

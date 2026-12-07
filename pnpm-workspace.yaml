@@ -258,7 +258,10 @@ overrides:
   # (published 2026-11-09, past the release-age gate). No axios advisory covers 1.21.0; 1.21.1 raises its
   # own `follow-redirects` floor to `^1.16.2` (GHSA-mrwp-f3q8-3g9p, high, <= 1.16.1), which this tree
   # already resolved above.
-  'axios@<1.21.1': 1.21.1
+  # 2026-12-07 (nest-server 12.15.2): raised 1.21.1 -> 1.22.0, key with it. The same hold-back again: node-mailjet's
+  # `^1.12.0` intersected `<1.21.1`, and a fresh resolve without the block lands on 1.22.0 (published 2026-12-02,
+  # past the release-age gate); no new advisory. nest-server release/11.x raised its entry the same way (11.46.13).
+  'axios@<1.22.0': 1.22.0
 
   # Security: 3x Hono, all moderate, all patched >=4.12.27 — GHSA-xgm2-5f3f-mvvc
   # (API-Gateway adapter), GHSA-hvrm-45r6-mjfj (jsx request-context bleed),
@@ -592,7 +595,10 @@ overrides:
   # pinned 5.0.13, and a fresh resolve without the block lands on 5.1.0 (published 2026-11-23 15:56 UTC, past
   # the release-age gate). 5.1.0 only adds `expand` as a default export (`exports.default` / `export default`);
   # the named `expand` minimatch imports is unchanged. The 1.x and 2.x lines below are still at their newest.
-  'brace-expansion@>=3.0.0 <5.1.0': 5.1.0
+  # 2026-12-07 (nest-server 12.15.2): raised 5.1.0 -> 5.1.2, key with it. Hold-back again, no new advisory:
+  # minimatch 10.2.6 / 11.0.10 intersected `<5.1.0`, and a fresh resolve without the block lands on 5.1.2 (published
+  # 2026-11-30). nest-server release/11.x raised its entry the same way (11.46.13).
+  'brace-expansion@>=3.0.0 <5.1.2': 5.1.2
   # 2026-11-09: no 1.x path left in this tree (check:overrides reports it UNUSED). Kept as a pre-emptive
   # floor for generated projects: minimatch@3 is still the dependency of many tools a project adds, and
   # the 1.x line can only be patched, not lifted (see above).
