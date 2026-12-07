@@ -113,7 +113,7 @@ auditConfig:
     # 2026-11-01 (mirroring nest-server's entries of 2026-10-31, DEV-3899), applied to this line.
     # GHSA-g3hv-75wg-m249 (minimatch < 11.0.1, moderate, DoS through globparts amplification). The fix
     # exists only in the new major (minimatch 11.0.1, released 2026-10-27), and no consumer in this tree can
-    # take it: @swc/cli 0.8.1 needs ^9 (as does 0.8.2, the newest), @ts-morph/common 0.29.0 (via ts-morph, a
+    # take it: @swc/cli 0.8.2 (the newest) needs ^9, @ts-morph/common 0.29.0 (via ts-morph, a
     # dependency of @lenne.tech/nest-server and @nestjs/graphql), nodemon 3.1.14 and glob 13.0.6 need ^10.
     # An override across the major is ruled out by the fixed-target rule, and minimatch 11 removed
     # `makeRe()` and `Minimatch#regexp`. Every path matches patterns the DEVELOPER writes (tsconfig and
@@ -165,7 +165,7 @@ auditConfig:
     # advisory on 2026-12-01; before that, check:overrides could not verify it. GHSA-c859-jr93-m5j4
     # (minimatch >= 7.4.0 <= 11.0.7, moderate, the output of `minimatch.escape()` matches more or less than
     # the literal input). The fix exists only in 11.0.8, and 10.2.6 is the newest 10.x. The consumers of
-    # 10.2.6 are the same as for GHSA-g3hv-75wg-m249: @swc/cli 0.8.1 needs ^9, @ts-morph/common 0.29.0,
+    # 10.2.6 are the same as for GHSA-g3hv-75wg-m249: @swc/cli 0.8.2 needs ^9, @ts-morph/common 0.29.0,
     # nodemon 3.1.14 and glob 13.0.6 need ^10. An override across the major is ruled out by the fixed-target
     # rule. None of them calls `escape()` (glob 13.0.6 re-exports it, and its only consumer, @nestjs/cli
     # 11.0.24, does not call it; verified 2026-12-01), and every path matches patterns the DEVELOPER writes,
@@ -178,11 +178,11 @@ auditConfig:
     # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
     - GHSA-c859-jr93-m5j4
   unusableFixConsumers:
-    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.1 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
+    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.2 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
     GHSA-c6wh-w8c3-cv3g: '@nestjs/cli@11.0.24 cannot use 14.0.6'
-    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.1 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
+    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.2 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -273,7 +273,9 @@ overrides:
   # target raised, so this can only ever lift a vulnerable version.
   # 2026-09-26: 1.19.0 had become a downgrade lock in turn (a no-override resolve lands on
   # 1.20.0, the newest 1.x). Key and target raised together, mirroring nest-server 11.41.4.
-  'axios@<1.20.0': 1.20.0
+  # 2026-12-07 (nest-server 11.46.13): raised 1.20.0 -> 1.22.0, key with it, mirroring nest-server 11.46.13. The same
+  # hold-back again: a fresh resolve without the entry lands on 1.22.0 (published 2026-12-02); no new advisory.
+  'axios@<1.22.0': 1.22.0
 
   # Security: 3x Hono, all moderate, all patched >=4.12.27 — GHSA-xgm2-5f3f-mvvc
   # (API-Gateway adapter), GHSA-hvrm-45r6-mjfj (jsx request-context bleed),
@@ -318,7 +320,12 @@ overrides:
   # forwards a wrong path with a custom `getPath`). Production path: @lenne.tech/nest-server >
   # @modelcontextprotocol/sdk (`^4.11.4`, which intersected `<4.13.13`, so the old entry PINNED it).
   # 4.13.18 (2026-11-11) is the newest 4.x and past the release-age gate.
-  'hono@>=4.0.0 <4.13.18': 4.13.18
+  # 2026-12-07 (nest-server 11.46.13): raised 4.13.18 -> 4.13.23, key with it, mirroring nest-server 11.46.13.
+  # 4.13.23 closes GHSA-mhwf-w6q6-q58w, GHSA-656w-x92q-369m and GHSA-586x-c76g-h528 (all medium, repository
+  # advisories of 2026-11-26, not in the global database, so `pnpm audit` stayed green on 4.13.18). The SDK's
+  # `^4.11.4` intersected `<4.13.18`, so the entry pinned the production tree there; a fresh resolve without it
+  # lands on 4.13.23, the newest 4.x.
+  'hono@>=4.0.0 <4.13.23': 4.13.23
   # Security: @graphql-tools/utils — prototype pollution in mergeDeep (GHSA-7mx3-vvmw-hjmv, high,
   #   patched >=12.0.1) (added 2026-10-06, mirrors nest-server 11.42.4)
   # RUNTIME: mergeDeep runs while the GraphQL schema is assembled. LOAD-BEARING: @nestjs/graphql
@@ -414,7 +421,10 @@ overrides:
   # only, but a project derived from this line may start one. 8.3.8 (2026-11-11) is the newest 8.x and the
   # version the starter's main line uses. nest-server 11.46.5 still declares 8.3.4 as its own
   # devDependency, which does not reach this install; vitest 4.1.12 requests `^6 || ^7 || ^8`.
-  'vite@<8.3.8': 8.3.8
+  # 2026-12-07 (nest-server 11.46.13): raised 8.3.8 -> 8.4.1, key with it. Hold-back, no new advisory: vitest's
+  # `^6 || ^7 || ^8` intersected `<8.3.8`, and a fresh resolve without the entry lands on 8.4.1, the newest 8.x and
+  # the version the starter's main line resolves.
+  'vite@<8.4.1': 8.4.1
 
   # Security: Missing buffer bounds check in uuid v3/v5/v6 generators when buf is
   # provided (GHSA-w5hq-g745-h8pq, <11.1.1). Transitive via @compodoc/compodoc.
@@ -587,7 +597,9 @@ overrides:
   # @nestjs/cli > fork-ts-checker-webpack-plugin > minimatch@3. All three targets were published
   # 2026-11-11, are past the release-age gate and the newest release in their line. nest-server
   # release/11.x still carries the old targets (no effect on this tree).
-  'brace-expansion@>=3.0.0 <5.0.13': 5.0.13
+  # 2026-12-07 (nest-server 11.46.13): the 5.x target raised 5.0.13 -> 5.1.2, key with it, mirroring nest-server
+  # 11.46.13. Hold-back, no new advisory: minimatch 10.2.6 / 11.0.10 resolve 5.1.2 without the entry.
+  'brace-expansion@>=3.0.0 <5.1.2': 5.1.2
   'brace-expansion@<1.1.22': 1.1.22
   # Matches nothing today (the minimatch 9 -> 10 lift removed the only 2.x consumer),
   # and is kept deliberately as a floor: should a 2.x path reappear, it lands on a
@@ -815,7 +827,9 @@ overrides:
   # (published 2026-10-11) is the newest 10.x past the release-age gate; express-rate-limit
   # 8.7.1, the newest, still requests `^10.2.0`, which intersected `<10.7.3`, so the old entry
   # held the tree at 10.7.3. Remove once express-rate-limit requests >=10.3.1.
-  'ip-address@<10.7.4': 10.7.4
+  # 2026-12-07: raised 10.7.4 -> 10.7.7, key with it, mirroring nest-server 11.46.13. The same hold-back: a fresh
+  # resolve without the entry lands on 10.7.7; no new advisory.
+  'ip-address@<10.7.7': 10.7.7
 
   # Security: TWO advisories on the 3.x line, and the target must be the LATER of
   # the two — a 3.3.17 target closes the first and leaves the second wide open.
@@ -885,7 +899,9 @@ overrides:
   # `pnpm peers check` then failed with "unmet peer browserslist" in the first
   # `pnpm run check`. This repo's own lockfile hid it (it predates 4.29.4); only a fresh
   # resolve shows it. Raise the target the day a newer 4.x ships.
-  'browserslist@<4.28.7': 4.29.4
+  # 2026-12-07: target raised 4.29.4 -> 4.29.6, mirroring nest-server 11.46.13: the entry held the tree at 4.29.4
+  # while a fresh resolve without it picks 4.29.6 (no new advisory).
+  'browserslist@<4.28.7': 4.29.6
 
   # Peer conflict, build-time only: @nestjs/cli 11.0.24 (the newest 11.x) EXACT-pins
   # webpack 5.106.2, while webpack's own terser-webpack-plugin resolves schema-utils
