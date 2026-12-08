@@ -17,22 +17,22 @@ overrides:
   fast-uri@<3.1.9: 3.1.9
   body-parser@>=2.0.0 <2.4.0: 2.4.0
   '@protobufjs/utf8@<1.1.1': 1.1.2
-  brace-expansion@>=3.0.0 <5.1.2: 5.1.2
+  brace-expansion@>=3.0.0 <5.1.4: 5.1.4
   brace-expansion@<1.1.22: 1.1.22
   brace-expansion@>=2.0.0 <2.1.8: 2.1.8
   minimatch@>=9.0.0 <10.2.6: 10.2.6
   minimatch@>=11.0.0 <11.0.10: 11.0.10
   i18next@>=26.0.0 <26.7.2: 26.7.2
   form-data@<4.0.6: 4.0.6
-  js-yaml@<4.3.2: 4.3.2
+  js-yaml@<4.3.3: 4.3.3
   js-yaml@>=5.0.0 <5.5.0: 5.5.0
-  nodemailer@<10.6.3: 10.6.3
+  nodemailer@<10.6.4: 10.6.4
   undici@>=7.0.0 <7.30.5: 7.30.5
   ip-address@<10.7.7: 10.7.7
   nanoid@>=3.0.0 <3.3.20: 3.3.20
   piscina@<4.9.4: 4.9.4
   '@xhmikosr/decompress@>=11.0.0 <11.1.4': 11.1.4
-  fflate@<0.8.3: 0.8.3
+  fflate@<0.8.4: 0.8.4
 
 importers:
 
@@ -45,8 +45,8 @@ importers:
         specifier: 1.7.29
         version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.0)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 12.15.2
-        version: 12.15.2(0473bfdd5fd3145d7fb4be7939f30b69)
+        specifier: 12.15.3
+        version: 12.15.3(0473bfdd5fd3145d7fb4be7939f30b69)
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -656,8 +656,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@12.15.2':
-    resolution: {integrity: sha512-YYur8SENF+vSeC1sbEKszmzdFllYoe2JpCYbb7ekdylLRwSAEAVCU4vkvWBaW1dhZlrVySCbRbDVU3rV2brS5Q==}
+  '@lenne.tech/nest-server@12.15.3':
+    resolution: {integrity: sha512-HuguumqEROWyuecdxjzd5RO+amwOVHgRdLBoNV7bPDs5glxBc1qaZlEnhanN5SRFFA9ONVwvq7XXEUYIsNL9qw==}
     engines: {node: '>= 22.15', pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -1119,12 +1119,12 @@ packages:
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
     engines: {node: '>= 20.19.0'}
 
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
+  '@noble/hashes@1.8.2':
+    resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@noble/hashes@2.4.0':
-    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+  '@noble/hashes@2.5.0':
+    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
     engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
@@ -1769,11 +1769,11 @@ packages:
   '@thednp/event-listener@2.1.0':
     resolution: {integrity: sha512-VsIjhUq29nfucVKVUeGazjCOREKSeIKe7w1xxo5+oz6UPLyWMSf7h/th8YsrlmBg0iAXdRp0vNl5dKuSFLwX0Q==}
 
-  '@thednp/position-observer@1.2.0':
-    resolution: {integrity: sha512-f1cWQCMhtnpW/XbxJE7rg9Y4QUQyv2LQNIfdGx0Pv4FQ/tLt95tVA4ciblH1ya/kSncfY3LaJ7oYEjUrNlxC7g==}
+  '@thednp/position-observer@1.2.1':
+    resolution: {integrity: sha512-GW2lLjeuqVWODBaIAz8Pqp7LBMJK75gwbRJP9aCtx2qZE38U6XIxd/wyAmb20M93jEcDe7cutcGYBaPS+F87Uw==}
 
-  '@thednp/shorty@2.1.1':
-    resolution: {integrity: sha512-2Hnalh7Gw58K+PXesyJ3Gv9Ctg7gxn86HzxptY01zaEf0Jfwdf77NG8VwvOzEJnVBygMzeHOwmI0ncpom1JuRg==}
+  '@thednp/shorty@2.1.2':
+    resolution: {integrity: sha512-oVHYSS16XC/mtwuUBUMMDzV1K9kw+0R/lnlBRbxlz8hPZifSP6ie1uBQ8MN4c56+JUlQCbITjfM4Hg7rWaPaXg==}
 
   '@tokenizer/inflate@0.4.1':
     resolution: {integrity: sha512-2mAv+8pkG6GIZiF1kNg1jAjh27IDxEPKwdGul3snfztFerfPGI1LjDezZp3i7BElXompqEtPmoPx6c2wgtWsOA==}
@@ -2176,8 +2176,8 @@ packages:
     resolution: {integrity: sha512-JwJnMWx/zJirvwEPuvmKve4JoSh6upA5qNWdWj78nJmBCmVhBGXdYHxQIldkIRIReZjCiXntZBLFd3TYoGfgxw==}
     engines: {node: '>=16', pnpm: '>=8.6.0'}
 
-  brace-expansion@5.1.2:
-    resolution: {integrity: sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==}
+  brace-expansion@5.1.4:
+    resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
     engines: {node: 20 || >=22}
 
   braces@3.0.3:
@@ -2796,8 +2796,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
+  glob@14.0.8:
+    resolution: {integrity: sha512-w68coPgTFGTQL94gtdcEn5pStLRCySYfa4ixIAjvGPBt5mAsLGc4idY61sWUiy8SO3EfZ10UPzAgcnSikzYh7g==}
     engines: {node: 18 || 20 || >=22}
 
   globby@16.2.4:
@@ -3075,8 +3075,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   js-yaml@5.5.0:
@@ -3534,8 +3534,8 @@ packages:
     resolution: {integrity: sha512-5UaawWhpJc1uFxUl9a07jE8a4ZOax5hj7XYC0LFYyWOP8Rp0I8XvjbiQ6gy/ns7KSw0hqmjytP85GQsdVGEx5g==}
     engines: {node: '>= 12.0.0', npm: '>= 6.9.0'}
 
-  nodemailer@10.6.3:
-    resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
+  nodemailer@10.6.4:
+    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
     engines: {node: '>=20.0.0'}
 
   nodemon@3.1.14:
@@ -4173,8 +4173,8 @@ packages:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.5.0:
-    resolution: {integrity: sha512-3ceVRkbEofk74zXCqiwhSlbxt62E8qveDnmC7Fn1d9FZ1cIgk1/fcZWzq+vBpWg+GRpQ8jbzDCFS/ZasEbkp6w==}
+  tinyexec@1.5.1:
+    resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -4884,7 +4884,7 @@ snapshots:
 
   '@better-auth/utils@0.5.1':
     dependencies:
-      '@noble/hashes': 2.4.0
+      '@noble/hashes': 2.5.0
 
   '@better-fetch/fetch@1.3.3': {}
 
@@ -5147,7 +5147,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@12.15.2(0473bfdd5fd3145d7fb4be7939f30b69)':
+  '@lenne.tech/nest-server@12.15.3(0473bfdd5fd3145d7fb4be7939f30b69)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.15.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.15.0)(supports-color@5.5.0))(express@5.3.0(supports-color@5.5.0))
@@ -5193,7 +5193,7 @@ snapshots:
       lodash: 4.18.1
       multer: 2.5.0
       node-mailjet: 6.0.11(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
-      nodemailer: 10.6.3
+      nodemailer: 10.6.4
       object-path: 0.11.8
       passport: 0.7.0
       passport-jwt: 4.0.1
@@ -5544,9 +5544,9 @@ snapshots:
 
   '@noble/ciphers@2.4.0': {}
 
-  '@noble/hashes@1.8.0': {}
+  '@noble/hashes@1.8.2': {}
 
-  '@noble/hashes@2.4.0': {}
+  '@noble/hashes@2.5.0': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -5696,7 +5696,7 @@ snapshots:
 
   '@paralleldrive/cuid2@2.3.1':
     dependencies:
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
 
   '@peculiar/asn1-android@2.11.1':
     dependencies:
@@ -5996,9 +5996,9 @@ snapshots:
 
   '@thednp/event-listener@2.1.0': {}
 
-  '@thednp/position-observer@1.2.0': {}
+  '@thednp/position-observer@1.2.1': {}
 
-  '@thednp/shorty@2.1.1': {}
+  '@thednp/shorty@2.1.2': {}
 
   '@tokenizer/inflate@0.4.1(supports-color@5.5.0)':
     dependencies:
@@ -6206,7 +6206,7 @@ snapshots:
   '@xhmikosr/bin-check@8.3.0':
     dependencies:
       isexe: 4.0.0
-      tinyexec: 1.5.0
+      tinyexec: 1.5.1
 
   '@xhmikosr/bin-wrapper@14.5.2(supports-color@5.5.0)':
     dependencies:
@@ -6395,7 +6395,7 @@ snapshots:
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
       '@noble/ciphers': 2.4.0
-      '@noble/hashes': 2.4.0
+      '@noble/hashes': 2.5.0
       better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.7
       jose: 6.3.0
@@ -6452,10 +6452,10 @@ snapshots:
   bootstrap.native@5.1.10:
     dependencies:
       '@thednp/event-listener': 2.1.0
-      '@thednp/position-observer': 1.2.0
-      '@thednp/shorty': 2.1.1
+      '@thednp/position-observer': 1.2.1
+      '@thednp/shorty': 2.1.2
 
-  brace-expansion@5.1.2:
+  brace-expansion@5.1.4:
     dependencies:
       balanced-match: 4.0.4
 
@@ -6676,7 +6676,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 6.0.3
@@ -7102,7 +7102,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@14.0.7:
+  glob@14.0.8:
     dependencies:
       minimatch: 11.0.10
       minipass: 7.1.3
@@ -7342,7 +7342,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
@@ -7609,12 +7609,12 @@ snapshots:
 
   minimatch@10.2.6:
     dependencies:
-      brace-expansion: 5.1.2
+      brace-expansion: 5.1.4
 
   minimatch@11.0.10:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.2
+      brace-expansion: 5.1.4
 
   minimist@1.2.8: {}
 
@@ -7704,7 +7704,7 @@ snapshots:
       - debug
       - supports-color
 
-  nodemailer@10.6.3: {}
+  nodemailer@10.6.4: {}
 
   nodemon@3.1.14:
     dependencies:
@@ -8069,7 +8069,7 @@ snapshots:
 
   rimraf@6.1.4:
     dependencies:
-      glob: 14.0.7
+      glob: 14.0.8
       package-json-from-dist: 1.0.1
 
   rolldown@1.3.4:
@@ -8381,7 +8381,7 @@ snapshots:
 
   tinybench@6.2.5: {}
 
-  tinyexec@1.5.0: {}
+  tinyexec@1.5.1: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -8610,7 +8610,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.5
-      tinyexec: 1.5.0
+      tinyexec: 1.5.1
       tinyglobby: 0.2.17
       vite: 8.4.1(@types/node@26.6.11)
       why-is-node-running: 3.2.1
