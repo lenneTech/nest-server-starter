@@ -691,6 +691,32 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     });
   });
 
+  /*
+   * deployedConfig() trusts exactly one reverse proxy, the local blocks keep Express' default. NSC__TRUST_PROXY
+   * replaces the value per deployment (.env.example) and arrives as the type Express expects: a boolean, a hop
+   * count, or a subnet list as text.
+   */
+  describe('trust proxy', () => {
+    it.each(['local', 'e2e', 'ci'])('%s leaves it unset', async (env) => {
+      const { default: resolved } = await load(env);
+      expect(resolved.trustProxy).toBeUndefined();
+    });
+
+    it.each(DEPLOYED)('%s trusts one reverse proxy', async (env) => {
+      const { default: resolved } = await load(env, COMPLETE);
+      expect(resolved.trustProxy).toBe(1);
+    });
+
+    it.each([
+      ['false', false],
+      ['2', 2],
+      ['loopback, 10.0.0.0/8', 'loopback, 10.0.0.0/8'],
+    ])('NSC__TRUST_PROXY=%s replaces it in production', async (value, expected) => {
+      const { default: resolved } = await load('production', { ...COMPLETE, NSC__TRUST_PROXY: value });
+      expect(resolved.trustProxy).toStrictEqual(expected);
+    });
+  });
+
   // config.env.ts applies resolveLogLevels() to Nest's logger while it loads. These cases ask Nest's own
   // ConsoleLogger which levels it then prints, so they hold exactly as far as Nest's filter does.
   describe('log levels', () => {

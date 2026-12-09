@@ -353,7 +353,12 @@ overrides:
   # repository advisories of 2026-11-26, still not in the global database, so `pnpm audit` stayed green on
   # 4.13.22). The SDK's `^4.11.4` intersected `<4.13.22`, so the entry pinned the production tree there; a
   # fresh resolve without the block lands on 4.13.23. 4.13.23 is the newest 4.x.
-  'hono@>=4.0.0 <4.13.23': 4.13.23
+  # 2026-12-09 (nest-server 12.15.4): raised 4.13.23 -> 4.13.24, key with it. Pure hold-back, no new advisory
+  # (the newest repository advisories, 2026-11-26, are fixed in 4.13.23): the SDK's `^4.11.4` intersected
+  # `<4.13.23`, and a fresh resolve without the block lands on 4.13.24 (published 2026-12-08 01:17 UTC, past the
+  # release-age gate; only a type fix, `JSONParsed` ends its recursion on a strict JSON value). 4.13.24 is the
+  # newest 4.x; 5.0.0 is outside the SDK's `^4` range.
+  'hono@>=4.0.0 <4.13.24': 4.13.24
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
   # added 2026-10-06). @nestjs/graphql 14.1.0 pins the patched 12.1.0 itself, so the entry changed
@@ -656,7 +661,12 @@ overrides:
   # only: @nestjs/cli 12.0.15 exact-pins minimatch 11.0.9, while @ts-morph/common and glob already resolve
   # 11.0.10. The target is that same 11.0.10 (published 2026-11-30, past the release-age gate), a patch in the
   # same major, so @nestjs/cli's calls are unchanged. Remove once @nestjs/cli pins >= 11.0.10 itself.
-  'minimatch@>=11.0.0 <11.0.10': 11.0.10
+  # 2026-12-09 (nest-server 12.15.4, migration guide 12.15.3 -> 12.15.4 §4): raised 11.0.10 -> 11.0.11, key with
+  # it. The old target is itself inside GHSA-2mvf-44v5-7m6v (low, >= 11.0.6 <= 11.0.10, fixed in 11.0.11, published
+  # 2026-12-07 18:05 UTC). GHSA-49wm-jrhm-7jr8 (low, >= 11.0.3 <= 11.0.11) is fixed only in 11.0.12, published
+  # 2026-12-08 18:07 UTC, which the release-age gate admits from 2026-12-09 18:08 UTC: raise key and target to it
+  # then. Both are repository advisories, not yet in the global database, so `pnpm audit` stays green either way.
+  'minimatch@>=11.0.0 <11.0.11': 11.0.11
 
   # Security, added 2026-11-19 (nest-server 12.10.0, same entry): GHSA-5jr9-983r-c8x4 (high, ReDoS in the
   # nesting regexp via an unclosed $t( in interpolated values, patched 26.4.4) and GHSA-6jcc-5g8w-32mx
@@ -691,7 +701,13 @@ overrides:
   # form-data <4.0.6 (GHSA-hmw2-7cc7-3qxx). Transitive via
   # @lenne.tech/nest-server>node-mailjet>axios (and >@getbrevo/brevo>axios).
   # 4.0.6 is the newest 4.x.
-  'form-data@<4.0.6': 4.0.6
+  # 2026-12-09 (nest-server 12.15.4): raised 4.0.6 -> 4.0.7, key with it. A SECURITY raise:
+  # GHSA-wxgx-7vwv-qx7f (medium, repository advisory of 2026-12-08, CRLF injection via unescaped multipart
+  # part Content-Type and custom header names/values) covers `< 2.5.7`, `>= 3.0.0 < 3.0.6` and `>= 4.0.0 < 4.0.7`,
+  # so the old target 4.0.6 sat inside it. Not in the global advisory database yet, so `pnpm audit` stayed green.
+  # The key `<4.0.7` also lifts any 2.x / 3.x requester to the fixed 4.x line, as before. 4.0.7 (published
+  # 2026-12-08 05:22 UTC, past the release-age gate) is the newest 4.x.
+  'form-data@<4.0.7': 4.0.7
 
   # Security: Prototype pollution / special-character handling in js-yaml <4.1.2.
   # Transitive via eslint, cosmiconfig and (historically) @nestjs/swagger.

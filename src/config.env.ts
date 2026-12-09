@@ -165,8 +165,9 @@ const PROJECT_TUS: IServerOptions['tus'] = undefined;
  *   // once the mail is stored; GET /mail-outbox lists failed mails for administrators.
  *   mailOutbox: {},
  *
- * With `throttler` on, set `trustProxy` behind a reverse proxy (deployedConfig(), NSC__TRUST_PROXY): otherwise every
- * client counts as the proxy and all share its bucket. Details: nest-server migration-guides/12.11.x-to-12.12.x.md.
+ * `throttler` counts per client IP, which deployedConfig() resolves with `trustProxy: 1` behind one reverse proxy.
+ * With another setup, correct it (NSC__TRUST_PROXY, see `trustProxy` there): otherwise every client counts as the
+ * proxy and all share its bucket. Details: nest-server migration-guides/12.11.x-to-12.12.x.md.
  */
 
 /*
@@ -509,8 +510,9 @@ function deployedConfig(
       // session: { expiresInHours: 8, extendOnUse: false },
       //
       // Route-level limiter for all /iam/* endpoints. Presence of the object enables it — an
-      // explicit `enabled: false` pre-configures without switching it on. Set `trustProxy` (below)
-      // whenever you turn this on behind a reverse proxy, or every client shares one bucket.
+      // explicit `enabled: false` pre-configures without switching it on. It counts per client IP,
+      // which `trustProxy: 1` (below) resolves behind one reverse proxy. With another setup, correct
+      // that value (NSC__TRUST_PROXY), or every client shares one bucket.
       //
       // Switchable from the environment, like `trustProxy`: no template can know the right
       // numbers, but an operator should not have to edit TypeScript to turn the limiter on. The
@@ -676,31 +678,40 @@ function deployedConfig(
     // while no user exists), or opens the page behind NSC__SYSTEM_SETUP__HTTP_INIT__TOKEN, which the
     // frontend sends as X-System-Setup-Token. Both are documented in .env.example.
     templates: PROJECT_TEMPLATES,
+    // Express `trust proxy`, passed through by CoreModule (nest-server 11.33.0+): how many proxy hops in front
+    // of the API Express trusts when it reads the client address (`request.ip`) from X-Forwarded-For.
+    //
+    // 1, because the deployments this template is built for have exactly one reverse proxy in front of the API.
+    // Everything that counts per client keys on `request.ip`: the framework limiters `auth.rateLimit` /
+    // `betterAuth.rateLimit`, `throttler` (nest-server 12.12.0, see the opt-in features at the top), Better-Auth's
+    // own rate limit (from nest-server 12.15.4 it counts the address Express resolves), and a limiter the project
+    // writes in one of its own controllers. Unset, every request resolves to the PROXY, all clients share one
+    // bucket, and the limit throttles all of them at once.
+    //
+    // A deployment with another setup overrides it with NSC__TRUST_PROXY (.env.example), which the environment
+    // merges over this block:
+    //   NSC__TRUST_PROXY=false  nothing proxies the API, clients connect to it directly
+    //   NSC__TRUST_PROXY=2      a CDN or load balancer sits in front of the reverse proxy
+    // NEVER `true`: it trusts whatever the client wrote, so every caller picks its own bucket. Trusting more hops
+    // than exist is the same bypass; trusting fewer puts every client behind the outermost proxy into one bucket.
+    //
+    // nest-server 12.15.4 reports a value that does not fit once in the log (context `TrustProxy`, no addresses):
+    //   - a request from a public address without X-Forwarded-For: the API is reachable without the proxy and a
+    //     client can pick its own bucket, so set NSC__TRUST_PROXY=false;
+    //   - a private request.ip with further X-Forwarded-For entries before it: a proxy or load balancer in front
+    //     is not trusted and every client shares one bucket, so trust one hop more.
+    // A CDN in front of the proxy goes unreported: with 1 its nodes become the counted addresses, so set 2 there.
+    // Server-side rendering that calls the API over an internal URL counts per rendering server; how to count per
+    // visitor instead: nest-server migration-guides/12.15.3-to-12.15.4.md, §1.
+    //
+    // Why the template sets it instead of leaving it to each project: the failure is silent. Observed in a
+    // consumer project (DEV-3411), while this was still unset: a hand-written limiter on a public endpoint
+    // counted five wrong access codes per minute, keyed on `request.ip`, and behind the proxy all customers of
+    // one document therefore shared a single budget. Five wrong guesses by anybody locked out the real customer,
+    // and a stranger who only knew the link could keep them out indefinitely without ever having the code. The
+    // only hint was a runtime warning from `express-rate-limit` itself, in the container log.
+    trustProxy: 1,
     tus: PROJECT_TUS,
-    // Express `trust proxy`, passed through by CoreModule (nest-server 11.33.0+).
-    // Deliberately UNSET here, because the correct value is the number of proxies
-    // that actually sit in front of THIS deployment and no template can know it.
-    //
-    // Set it as soon as ANYTHING in the deployment keys on `request.ip` behind a reverse proxy
-    // (Caddy, nginx, a Kubernetes ingress, a cloud LB) — without this it resolves to the PROXY
-    // for every request, so every client shares one bucket and the limit throttles all of them
-    // at once. That covers the framework limiters `auth.rateLimit` / `betterAuth.rateLimit` and,
-    // from nest-server 12.12.0, `throttler` (see the opt-in features at the top), and equally a
-    // limiter the project writes itself in one of its own controllers.
-    //
-    // The boot warning only covers the first kind: it fires when a FRAMEWORK limiter is on and
-    // the value is unset, because that is all the framework can see. A project whose only
-    // limiter is its own gets no warning at all — so adding one is a reason to come back here.
-    // Observed in a consumer project (DEV-3411): a hand-written limiter on a public endpoint
-    // counted five wrong access codes per minute, keyed on `request.ip`, and behind Traefik all
-    // customers of one document therefore shared a single budget. Five wrong guesses by anybody
-    // locked out the real customer, and a stranger who only knew the link could keep them out
-    // indefinitely without ever having the code. The only hint was a runtime warning from
-    // `express-rate-limit` itself, in the container log.
-    //   trustProxy: 1,      // exactly one reverse proxy in front of the app
-    //   trustProxy: 2,      // a reverse proxy behind a CDN
-    //   trustProxy: false,  // nothing proxies us — states it explicitly, silences the warning
-    // NEVER `true` on a public deployment: it trusts whatever the client sent.
     //
     // Graceful-shutdown delay in ms (nest-server 11.33.0+), default 0 = off.
     // `installGracefulShutdown()` in main.ts waits this long IN THE SIGTERM/SIGINT
