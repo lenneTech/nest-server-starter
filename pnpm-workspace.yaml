@@ -325,7 +325,11 @@ overrides:
   # advisories of 2026-11-26, not in the global database, so `pnpm audit` stayed green on 4.13.18). The SDK's
   # `^4.11.4` intersected `<4.13.18`, so the entry pinned the production tree there; a fresh resolve without it
   # lands on 4.13.23, the newest 4.x.
-  'hono@>=4.0.0 <4.13.23': 4.13.23
+  # 2026-12-09 (nest-server 11.46.14): raised 4.13.23 -> 4.13.24, key with it, as on the starter's main. Pure
+  # hold-back, no new advisory: the SDK's `^4.11.4` intersected `<4.13.23`, and a fresh resolve without the block
+  # lands on 4.13.24 (published 2026-12-08 01:17 UTC, past the release-age gate; only a type fix, `JSONParsed`
+  # ends its recursion on a strict JSON value). 4.13.24 is the newest 4.x; 5.0.0 is outside `^4`.
+  'hono@>=4.0.0 <4.13.24': 4.13.24
   # Security: @graphql-tools/utils — prototype pollution in mergeDeep (GHSA-7mx3-vvmw-hjmv, high,
   #   patched >=12.0.1) (added 2026-10-06, mirrors nest-server 11.42.4)
   # RUNTIME: mergeDeep runs while the GraphQL schema is assembled. LOAD-BEARING: @nestjs/graphql
@@ -599,7 +603,11 @@ overrides:
   # release/11.x still carries the old targets (no effect on this tree).
   # 2026-12-07 (nest-server 11.46.13): the 5.x target raised 5.0.13 -> 5.1.2, key with it, mirroring nest-server
   # 11.46.13. Hold-back, no new advisory: minimatch 10.2.6 / 11.0.10 resolve 5.1.2 without the entry.
-  'brace-expansion@>=3.0.0 <5.1.2': 5.1.2
+  # 2026-12-09 (nest-server 11.46.14): raised 5.1.2 -> 5.1.4, key with it, as on the starter's main. Hold-back
+  # once more, no advisory: minimatch 10.2.6 / 11.0.11 (`^5`) intersected `<5.1.2`, and a fresh resolve without
+  # the block lands on 5.1.4 (published 2026-12-07 07:39 UTC, past the release-age gate). 5.1.3 / 5.1.4 close a
+  # group at a later `}` the way bash does (`{a}..{1..2}}`), under the same expansion budget.
+  'brace-expansion@>=3.0.0 <5.1.4': 5.1.4
   'brace-expansion@<1.1.22': 1.1.22
   # Matches nothing today (the minimatch 9 -> 10 lift removed the only 2.x consumer),
   # and is kept deliberately as a floor: should a 2.x path reappear, it lands on a
@@ -650,7 +658,13 @@ overrides:
   # "Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache", fixed in 11.0.10) reached
   # GitHub's global database on 2026-12-04 21:52 UTC, so `pnpm audit` reported the 11.0.8 this entry pinned on
   # the rimraf > glob 14.0.6 path. 11.0.10 was published 2026-11-30, past the release-age gate. Dev tooling only.
-  'minimatch@>=11.0.0 <11.0.10': 11.0.10
+  # 2026-12-09 (nest-server 11.46.14, migration guide 11.46.13 -> 11.46.14 §4): raised 11.0.10 -> 11.0.11, key
+  # with it. The old target is itself inside GHSA-2mvf-44v5-7m6v (low, >= 11.0.6 <= 11.0.10, fixed in 11.0.11,
+  # published 2026-12-07 18:05 UTC); the copy also reaches the production tree through ts-morph >
+  # @ts-morph/common. GHSA-49wm-jrhm-7jr8 (low, >= 11.0.3 <= 11.0.11) is fixed only in 11.0.12, published
+  # 2026-12-08 18:07 UTC, which the release-age gate admits from 2026-12-09 18:08 UTC: raise key and target to it
+  # then. Both are repository advisories, not yet in the global database, so `pnpm audit` stays green either way.
+  'minimatch@>=11.0.0 <11.0.11': 11.0.11
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency
@@ -672,7 +686,12 @@ overrides:
   # form-data <4.0.6 (GHSA-hmw2-7cc7-3qxx). Transitive via
   # @lenne.tech/nest-server>node-mailjet>axios (and >@getbrevo/brevo>axios).
   # 4.0.6 is the newest 4.x.
-  'form-data@<4.0.6': 4.0.6
+  # 2026-12-09 (nest-server 11.46.14): raised 4.0.6 -> 4.0.7, key with it, as on the starter's main. A SECURITY
+  # raise: GHSA-wxgx-7vwv-qx7f (medium, repository advisory of 2026-12-08, CRLF injection via unescaped multipart
+  # part Content-Type and custom header names/values) covers `< 2.5.7`, `>= 3.0.0 < 3.0.6` and `>= 4.0.0 < 4.0.7`,
+  # so the old target 4.0.6 sat inside it. Not in the global advisory database yet, so `pnpm audit` stayed green.
+  # 4.0.7 (published 2026-12-08 05:22 UTC, past the release-age gate) is the newest 4.x.
+  'form-data@<4.0.7': 4.0.7
 
   # Security: Prototype pollution / special-character handling in js-yaml <4.1.2.
   # Transitive via eslint, cosmiconfig and (historically) @nestjs/swagger.
@@ -688,7 +707,12 @@ overrides:
   # @compodoc/compodoc>cosmiconfig and @nestjs/cli>fork-ts-checker-webpack-plugin>
   # cosmiconfig; compodoc is already on its newest release (2.0.0), so no direct bump
   # can close it. The tree holds no 3.x, so the wider key catches nothing new.
-  'js-yaml@<4.3.2': 4.3.2
+  # 2026-12-09 (nest-server 11.46.14, migration guide 11.46.13 -> 11.46.14 §4): raised 4.3.2 -> 4.3.3, key with
+  # it, as on the starter's main. A SECURITY raise: GHSA-2xrw-5p2q-h55j (high, repository advisory of 2026-12-06,
+  # uncontrolled resource consumption) covers `>= 4.0.0 < 4.3.3` (and `>= 3.0.0 < 3.15.3`), not the 5.x line. Not
+  # in the global advisory database yet, so `pnpm audit` stayed green on 4.3.2. Dev-only paths (cosmiconfig).
+  # 4.3.3 (published 2026-12-06 17:38 UTC) is the newest 4.x and past the release-age gate.
+  'js-yaml@<4.3.3': 4.3.3
   # Security: js-yaml 5.x — GHSA-r3ph-w7gj-g6xm (moderate, published 2026-09-29):
   # `maxTotalMergeKeys` does not bound CPU use for empty merge sources. Covers
   # >=5.0.0 <=5.4.0, patched >=5.4.1. Separate line from the 4.x entry above: same package,
@@ -707,7 +731,12 @@ overrides:
   # less indented line, no advisory) is the newest 5.x past the release-age gate. Not a
   # hold-back fix — the swagger exact pin is still the only 5.x requester; 5.4.2 already
   # cleared GHSA-r3ph-w7gj-g6xm.
-  'js-yaml@>=5.0.0 <5.4.3': 5.4.3
+  # 2026-12-09 (nest-server 11.46.14): target raised 5.4.3 -> 5.5.0, key with it, as on the starter's main since
+  # 12.0.0. @nestjs/swagger 11.4.8 exact-pins 5.5.0, so the key does not fire in this tree. Raised anyway: this
+  # file is hoisted into generated monorepo roots, where an app-side `^5` requester would otherwise be PINNED to
+  # the stale 5.4.3 target (an override key matches the requested range, not the resolved version) and install a
+  # second copy below swagger's. 5.5.1 (no advisory) stays out while swagger exact-pins 5.5.0.
+  'js-yaml@>=5.0.0 <5.5.0': 5.5.0
 
   # Security: nodemailer. Transitive via @lenne.tech/nest-server only (not a direct
   # dependency here). LOCKSTEP entry: the target must EQUAL the version the framework
@@ -764,7 +793,11 @@ overrides:
   # past the release-age gate; closes the medium repository advisory GHSA-w5r8-mmxv-957g, `attachDataUrls` leaks
   # inline images into later messages; migration guide 11.46.9 -> 11.46.10). Same reasoning as above: the framework's exact
   # 10.6.3 never intersected `<10.4.1`, so the tree already held a single 10.6.3 copy.
-  'nodemailer@<10.6.3': 10.6.3
+  # 2026-12-09: raised 10.6.3 -> 10.6.4, key with it — nest-server 11.46.14 declares 10.6.4 (published 2026-12-06,
+  # past the release-age gate; fixes only, no advisory; migration guide 11.46.13 -> 11.46.14 §4). Same reasoning:
+  # the framework's exact 10.6.4 never intersected `<10.6.3`, so the tree already held a single 10.6.4 copy; the
+  # raise keeps a `^10` requester from being pinned to a second, older 10.6.3.
+  'nodemailer@<10.6.4': 10.6.4
 
   # Security: Unhandled multipart errors / DoS in multer <2.2.0 (high), and newer
   # advisories on 2.2.0: GHSA-wc9g-mqfw-jrwm and GHSA-535w-7cp7-47q4 (high, DoS via
@@ -935,14 +968,25 @@ overrides:
   # flatted with it. This entry is KEPT as a pre-emptive floor — `check:overrides` reports it as
   # UNUSED, which is a warning, not a failure: anyone who runs `vitest --ui` installs @vitest/ui
   # again, and every generated project inheriting this file is one such `pnpm add` away from it.
-  'fflate@<0.8.3': 0.8.3
+  # 2026-12-09: raised 0.8.3 -> 0.8.4, key with it, as on the starter's main. 0.8.4 (published 2026-12-07, no
+  # advisory) fixes another hang in `unzip`/`unzipSync` and a crash on undersized output buffers. With 0.8.3 no
+  # longer the newest, the old key would have held a `^0.8` requester (@vitest/ui) on 0.8.3 in a generated project.
+  'fflate@<0.8.4': 0.8.4
 
   # Security, added 2026-11-25 (nest-server 11.46.7, same entry): GHSA-6jcc-5g8w-32mx (medium, patched 26.3.4;
   # in GitHub's global database since 2026-11-23, so `pnpm audit` reports it) and GHSA-5jr9-983r-c8x4 (high,
   # ReDoS in the nesting regexp, patched 26.4.4). @compodoc/compodoc 2.0.0 (newest) exact-pins i18next 26.3.3
   # for its own UI strings, so no re-resolve can lift it. Dev tooling only (`pnpm run docs`). Target is the
   # oldest 26.x that clears both, as on main since 12.10.0. Remove once compodoc pins >= 26.4.4.
-  'i18next@>=26.0.0 <26.4.4': 26.4.4
+  # 2026-12-09 (nest-server 11.46.14): raised 26.4.4 -> 26.7.2, key with it, as on the starter's main since
+  # 12.12.1. Still load-bearing: compodoc 2.0.0 exact-pins 26.3.3 (GHSA-6jcc-5g8w-32mx). The oldest-that-clears
+  # target made the key a pin three minors back: a generated project that hoists this file and asks `^26` was held
+  # on 26.4.4. 26.7.2 (published 2026-11-05) is the newest 26.x. Not fix-only: 26.5.0 and 26.6.0 add type options
+  # (ICU/MF2 argument typing, `strictInterpolationChecks`), 26.7.0 adds `hydrate()`, `isSafeLanguageCode()` and
+  # debug-only v27 warnings; 26.4.5 to 26.4.7 and 26.7.1 / 26.7.2 are fixes. compodoc 2.0.0 renders its docs with
+  # 26.7.2 (`compodoc -p tsconfig.json`, exit 0). GHSA-q76c-gcvw-89x9 (`< 27.1.3`) still covers it: fixed only in
+  # the new major.
+  'i18next@>=26.0.0 <26.7.2': 26.7.2
 
 
 # ---------------------------------------------------------------------------
