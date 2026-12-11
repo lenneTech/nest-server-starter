@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import {
   FRAMEWORK_SECRET_FIELDS,
   type IServerOptions,
+  isBetterAuthJwtEnabled,
   isConfigEndpointEnabled,
   isSwaggerEnabled,
   redactSecrets,
@@ -714,6 +715,46 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     ])('NSC__TRUST_PROXY=%s replaces it in production', async (value, expected) => {
       const { default: resolved } = await load('production', { ...COMPLETE, NSC__TRUST_PROXY: value });
       expect(resolved.trustProxy).toStrictEqual(expected);
+    });
+  });
+
+  /*
+   * Better-Auth's JWT plugin as nest-server switches it for the configuration this file resolves (12.16.0+): off while
+   * cookies are on, so the app signs in through the httpOnly session cookie alone; on when cookies are off
+   * (NSC__COOKIES=false), because the lt web clients keep only a JWT, never the session token. An explicit
+   * NSC__BETTER_AUTH__JWT wins either way (.env.example). Asked through the framework's own rule, so a `jwt` set in a
+   * block of the matrix fails here as well.
+   */
+  describe('Better-Auth JWT', () => {
+    const jwtOf = (resolved: Partial<IServerOptions>) =>
+      isBetterAuthJwtEnabled((resolved.betterAuth as { jwt?: unknown } | undefined)?.jwt, resolved.cookies);
+
+    it.each(['local', 'e2e', 'ci'])('%s leaves it off with cookies on', async (env) => {
+      const { default: resolved } = await load(env);
+      expect(jwtOf(resolved)).toBe(false);
+    });
+
+    it.each(DEPLOYED)('%s leaves it off with cookies on', async (env) => {
+      const { default: resolved } = await load(env, COMPLETE);
+      expect(jwtOf(resolved)).toBe(false);
+    });
+
+    it('NSC__COOKIES=false switches it on: the cookie-less runs of the frontend starters sign in with a JWT', async () => {
+      const { default: e2e } = await load('e2e', { NSC__COOKIES: 'false' });
+      expect(jwtOf(e2e)).toBe(true);
+      const { default: production } = await load('production', { ...COMPLETE, NSC__COOKIES: 'false' });
+      expect(jwtOf(production)).toBe(true);
+    });
+
+    it('NSC__BETTER_AUTH__JWT wins over the cookie setting in both directions', async () => {
+      const { default: on } = await load('production', { ...COMPLETE, NSC__BETTER_AUTH__JWT: 'true' });
+      expect(jwtOf(on)).toBe(true);
+      const { default: off } = await load('production', {
+        ...COMPLETE,
+        NSC__BETTER_AUTH__JWT: 'false',
+        NSC__COOKIES: 'false',
+      });
+      expect(jwtOf(off)).toBe(false);
     });
   });
 

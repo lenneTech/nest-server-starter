@@ -84,8 +84,8 @@ async function bootstrap() {
 
   // CORS (unified across REST, GraphQL, and BetterAuth via buildCorsConfig).
   // - cors: false → fully disabled (no headers)
-  // - origins resolvable via appUrl/baseUrl/allowedOrigins → restricted credentialed CORS, in JWT mode
-  //   (cookies: false) too since nest-server 12.7.0
+  // - origins resolvable via appUrl/baseUrl/allowedOrigins → restricted credentialed CORS, with cookies off
+  //   (cookies: false, Bearer tokens) too since nest-server 12.7.0
   // - cookies disabled and no origin resolvable → permissive enableCors() without credentials, which still exposes the
   //   rate limit headers of `throttler` (Retry-After, X-RateLimit-*) to an app on another origin (nest-server 12.12.1)
   if (!isCorsDisabled(envConfig.cors)) {

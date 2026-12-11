@@ -1030,6 +1030,10 @@ overrides:
   # hang in `unzip`/`unzipSync` and a crash on undersized output buffers. With 0.8.3 no longer the newest, the
   # old key would have held a `^0.8` requester (@vitest/ui) on 0.8.3 in a generated project.
   'fflate@<0.8.4': 0.8.4
+  # GHSA-j5fj-rhc3-x72w (medium): cache-key collisions in `gql`. Patched in 2.13.0, the only fixed 2.x release.
+  # @nestjs/graphql 14.2.2 exact-pins graphql-tag 2.12.7. Remove once @nestjs/graphql pins graphql-tag >= 2.13.0.
+  # Added 2026-12-11 with nest-server 12.16.0 (migration guide 12.15.x -> 12.16.x, "Dependencies").
+  'graphql-tag@>=2.0.0 <2.13.0': 2.13.0
 
 
 # ---------------------------------------------------------------------------

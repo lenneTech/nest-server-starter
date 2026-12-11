@@ -129,9 +129,10 @@ describe('Auth Integration (e2e)', () => {
       expect(betterAuthService.isEnabled()).toBe(true);
     });
 
-    it('should check IAM service is operational', async () => {
-      // IAM features are accessed through the service directly
-      expect(betterAuthService.isJwtEnabled()).toBeDefined();
+    it('signs in through the session cookie alone: the JWT plugin is off', async () => {
+      // nest-server leaves Better-Auth's JWT plugin off while cookies are on and `betterAuth.jwt` is unset (12.16.0), so
+      // no `GET /iam/token` and no JWT cookie: the httpOnly session cookie is the only credential here.
+      expect(betterAuthService.isJwtEnabled()).toBe(false);
     });
 
     /**

@@ -466,6 +466,17 @@ function deployedConfig(
       //
       // errorUrl: '/auth/login',
       //
+      // Better-Auth's JWT plugin is OFF while cookies are on (nest-server 12.16.0+, `jwt` unset): the app
+      // signs in through the httpOnly session cookie alone, and a frontend on the same site as the API
+      // needs nothing else. With the plugin on, the frontend also fetches a JWT from `GET /iam/token` and
+      // keeps it in the cookie `lt-jwt-token`, which page scripts can read. Unset, the plugin is on only
+      // with `cookies: false` (NSC__COOKIES=false), because the lt web clients keep only a JWT, never the
+      // session token. Switch it on next to the cookie for a frontend on another site, a native app, or a
+      // service that verifies tokens against `GET /iam/jwks`; per deployment NSC__BETTER_AUTH__JWT=true
+      // (see .env.example).
+      //
+      // jwt: true,   // or { expiresIn: '30m' }
+      //
       // Sign-in through Microsoft Entra ID for one organization, identity only. Needs nest-server
       // 12.10.0 or later: older versions hand a provider its credentials and `disableSignUp` only and
       // drop the other options below, so the sign-in runs against `common` with Microsoft Graph
