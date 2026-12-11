@@ -485,7 +485,13 @@ overrides:
   # held every path on 6.17.0. 6.17.1 is a hardening release for `parse` (bracket-wrapped prototype keys
   # at depth 0 are guarded, `plainObjects` is respected for `[]` with `parseArrays: false`, sparse arrays
   # count their elements against `arrayLimit`), the newest 6.x.
-  'qs@<6.17.1': 6.17.1
+  # 2026-12-11 (nest-server 12.15.5): raised 6.17.1 -> 6.17.2, key with it. No advisory; the same downgrade
+  # lock again: body-parser 2.4.0 (`^6.16.1`) and express 5.3.0 (`^6.16.0`) intersect `<6.17.1`, so once 6.17.2
+  # (published 2026-12-10 00:32 UTC) cleared the release-age gate the old entry held every path on 6.17.1, while a
+  # fresh resolve without it takes 6.17.2. 6.17.2 is a fix release for `parse` and `stringify` (array-limit
+  # overflow, `plainObjects` for object input, lone surrogate entities), the newest 6.x. nest-server release/11.x
+  # 11.46.15 raised its own entry the same way (migration guide 11.46.14 -> 11.46.15 §1).
+  'qs@<6.17.2': 6.17.2
 
   # Security: ws 7.x (deprecated subscriptions-transport-ws>ws) stays on the patched 7.x
   # release, raised 7.5.11 -> 7.5.13 on 2026-08-22 (latest 7.x).
@@ -498,7 +504,22 @@ overrides:
   # 2026-11-30 (nest-server 12.12.0): the 8.x entry ('ws@>=8.0.0 <8.23.0': '8.23.0') is gone.
   # @nestjs/graphql 14.2.2 pins ws 8.23.0 itself, which clears GHSA-37g9-w4hg-h9qr on the GraphQL
   # WebSocket (migration guide 12.11.x -> 12.12.x §4); `pnpm why ws` lists a single ws@8.23.0 without it.
-  'ws@>=7.0.0 <7.5.14': 7.5.14
+  # 2026-12-11 (nest-server 12.15.5, migration guide 12.15.4 -> 12.15.5 §1): raised 7.5.14 -> 7.5.15, key with
+  # it. GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (see the 8.x entry below) also cover `>= 7.0.0 < 7.5.15`, so
+  # the old target was itself vulnerable. 7.5.15 (published 2026-12-09 20:46 UTC) is the newest 7.x.
+  'ws@>=7.0.0 <7.5.15': 7.5.15
+
+  # Security, back 2026-12-11 (nest-server 12.15.5 sets the same entry, migration guide 12.15.4 -> 12.15.5 §1):
+  # GHSA-rx28-c24h-x234 (high: a message sent in fragments keeps a large backing buffer alive per fragment until
+  # memory runs out) and GHSA-w7p6-25gg-jppr (high: timed frames trigger an uncaught `TypeError` that ends the
+  # process), both `>= 8.0.0 < 8.23.2`, both reachable without authentication through the WebSocket upgrade.
+  # @nestjs/graphql 14.2.2 exact-pins ws 8.23.0 and the GraphQL WebSocket server runs on that copy, so neither a
+  # lockfile refresh nor nest-server's own ws 8.23.2 moves it. Repository advisories, not yet in GitHub's global
+  # database, so `pnpm audit` stays green without the entry. KEY AND TARGET MOVE TOGETHER and equal the ws version
+  # nest-server declares (8.23.2): pnpm matches the key against the requested version, and a lower target puts a
+  # second, older copy next to the declared one. `pnpm why ws` lists a single ws@8.23.2. Remove once
+  # @nestjs/graphql pins ws >= 8.23.2.
+  'ws@>=8.0.0 <8.23.2': 8.23.2
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
   #   <=3.1.1  path traversal via percent-encoded dot segments (GHSA-q3j6-qgpj-74h6)
@@ -666,7 +687,10 @@ overrides:
   # 2026-12-07 18:05 UTC). GHSA-49wm-jrhm-7jr8 (low, >= 11.0.3 <= 11.0.11) is fixed only in 11.0.12, published
   # 2026-12-08 18:07 UTC, which the release-age gate admits from 2026-12-09 18:08 UTC: raise key and target to it
   # then. Both are repository advisories, not yet in the global database, so `pnpm audit` stays green either way.
-  'minimatch@>=11.0.0 <11.0.11': 11.0.11
+  # 2026-12-11 (nest-server 12.15.5, migration guide 12.15.4 -> 12.15.5 §1): raised 11.0.11 -> 11.0.12, key with
+  # it, which closes GHSA-49wm-jrhm-7jr8. @nestjs/cli 12.0.15 (the newest) still exact-pins 11.0.9: remove the
+  # entry once it pins >= 11.0.12 itself.
+  'minimatch@>=11.0.0 <11.0.12': 11.0.12
 
   # Security, added 2026-11-19 (nest-server 12.10.0, same entry): GHSA-5jr9-983r-c8x4 (high, ReDoS in the
   # nesting regexp via an unclosed $t( in interpolated values, patched 26.4.4) and GHSA-6jcc-5g8w-32mx
@@ -689,6 +713,15 @@ overrides:
   # still covers it: fixed only in the new major, same assessment as above. compodoc 2.0.0 renders its docs
   # with 26.7.2 (verified with `compodoc -p tsconfig.json`).
   'i18next@>=26.0.0 <26.7.2': 26.7.2
+
+  # Security, added 2026-12-10 (nest-server 12.15.5 / 11.46.15 set the same entry): GHSA-4x64-245j-54h4 (raw CSS
+  # delimiters re-emitted from selectors), GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (call-stack exhaustion on
+  # deeply nested selectors), all moderate, css-what `< 8.1.0`, in GitHub's global database since 2026-12-10 00:04 UTC,
+  # so `pnpm audit` turned red. Dev tooling only: @compodoc/compodoc 2.0.0 > cheerio 1.2.0 > cheerio-select 2.1.0 /
+  # css-select 5.2.2, which both request `^6.1.0`, so no re-resolve can lift it. 8.1.0 (published 2026-12-02, past the
+  # release-age gate) is the newest release and ESM-only; Node >= 20.19 loads it from CommonJS, and
+  # `compodoc -p tsconfig.json` renders the docs with it. Remove once css-select requests >= 8.1.0 itself.
+  'css-what@<8.1.0': 8.1.0
 
   # REMOVED 2026-10-24: 'postcss@<8.5.30': 8.5.30 (GHSA-r28c-9q8g-f849 floor, dev/test only via
   # vitest > vite > postcss; raised in lockstep with nest-server, which dropped it in 12.0.0).
@@ -846,7 +879,13 @@ overrides:
   # "Dependencies"). Same reasoning: the framework's exact 10.6.4 never intersected `<10.6.3`, so the tree
   # already held a single 10.6.4 copy; the raise keeps a `^10` requester from being pinned to a second,
   # older 10.6.3.
-  'nodemailer@<10.6.4': 10.6.4
+  # 2026-12-11: raised 10.6.4 -> 10.6.6, key with it — nest-server 12.15.5 declares 10.6.6 (published
+  # 2026-12-09 18:32 UTC, past the release-age gate; migration guide 12.15.4 -> 12.15.5 §1). The old target is
+  # itself inside GHSA-qmf5-h269-h7pm (medium, `<= 10.6.4`, fixed in 10.6.5: custom credential headers of an
+  # attachment fetched by URL, `httpHeaders`, are forwarded on a cross-origin redirect); 10.6.6 adds one fix in
+  # nodemailer's own fetch (cookie `Expires` parsing). Same reasoning: the framework's exact 10.6.6 never
+  # intersected `<10.6.4`; the raise keeps a `^10` requester from being pinned to a second, vulnerable 10.6.4.
+  'nodemailer@<10.6.6': 10.6.6
 
   # REMOVED 2026-10-29: 'multer@>=2.0.0 <2.5.0': 2.5.0 (GHSA-q7qp-rjg7-q26m and the older
   # multer advisories). It was a LOCKSTEP entry mirroring the framework's, and nest-server 12.1.0
