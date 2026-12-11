@@ -1030,6 +1030,10 @@ overrides:
   # release-age gate) is the newest release and ESM-only; Node >= 20.19 loads it from CommonJS, and
   # `compodoc -p tsconfig.json` renders the docs with it. Remove once css-select requests >= 8.1.0 itself.
   'css-what@<8.1.0': 8.1.0
+  # GHSA-j5fj-rhc3-x72w (medium): cache-key collisions in `gql`. Patched in 2.13.0, the only fixed 2.x release.
+  # @nestjs/graphql 13.4.5 exact-pins graphql-tag 2.12.6. Remove once @nestjs/graphql pins graphql-tag >= 2.13.0.
+  # Added 2026-12-12 with nest-server 11.47.0 (migration guide 11.46.x -> 11.47.x, "Dependencies").
+  'graphql-tag@>=2.0.0 <2.13.0': 2.13.0
 
 
 # ---------------------------------------------------------------------------
