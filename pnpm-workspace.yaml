@@ -428,7 +428,11 @@ overrides:
   # 2026-12-07 (nest-server 11.46.13): raised 8.3.8 -> 8.4.1, key with it. Hold-back, no new advisory: vitest's
   # `^6 || ^7 || ^8` intersected `<8.3.8`, and a fresh resolve without the entry lands on 8.4.1, the newest 8.x and
   # the version the starter's main line resolves.
-  'vite@<8.4.1': 8.4.1
+  # 2026-12-11 (nest-server 11.46.15): raised 8.4.1 -> 8.4.2, key with it. Hold-back, no advisory (none covers 8.4.1):
+  # vitest's `^6 || ^7 || ^8` intersected `<8.4.1`, so the entry pinned the tree there while a fresh resolve without it
+  # lands on 8.4.2 (published 2026-12-08 08:02 UTC, past the release-age gate; dependency updates incl. rolldown ~1.4.0,
+  # scanner fixes), the newest 8.x and nest-server 11.46.15's own vite devDependency, tested there with vitest 4.1.12.
+  'vite@<8.4.2': 8.4.2
 
   # Security: Missing buffer bounds check in uuid v3/v5/v6 generators when buf is
   # provided (GHSA-w5hq-g745-h8pq, <11.1.1). Transitive via @compodoc/compodoc.
@@ -479,7 +483,13 @@ overrides:
   # against 6.17.1 (2026-10-28, `parse` hardening against prototype keys, past the release-age gate),
   # which is also the starter main's target. nest-server release/11.x still pins 6.16.1 (no effect on
   # this tree: pnpm overrides do not reach consumers).
-  'qs@<6.17.1': 6.17.1
+  # 2026-12-11 (nest-server 11.46.15, migration guide 11.46.14 -> 11.46.15 §1): raised 6.17.1 -> 6.17.2, key with
+  # it. No advisory; the same downgrade lock again: body-parser and express request carets that intersect
+  # `<6.17.1`, so once 6.17.2 (published 2026-12-10 00:32 UTC) cleared the release-age gate the old entry held every
+  # path on 6.17.1, while a fresh resolve without it takes 6.17.2. 6.17.2 is a fix release for `parse` and
+  # `stringify` (array-limit overflow, `plainObjects` for object input, lone surrogate entities), the newest 6.x,
+  # and also the starter main's target.
+  'qs@<6.17.2': 6.17.2
 
   # Security: Memory exhaustion DoS + uninitialized memory disclosure in ws
   # >=8.0.0 <8.21.0 (GHSA-96hv-2xvq-fx4p). Transitive via @nestjs/graphql>graphql-ws>ws
@@ -494,13 +504,24 @@ overrides:
   # WebSocket (flooded pings, buffered pongs), patched in 8.23.0. @nestjs/graphql 13.4.5
   # exact-pins ws 8.21.3, which the old `<8.21.3` key never matched, so raising only the
   # target would have kept the vulnerable copy. Remove once @nestjs/graphql pins ws >= 8.23.0.
-  'ws@>=8.0.0 <8.23.0': '8.23.0'
+  # 2026-12-11: raised to 8.23.2, key with it, with nest-server 11.46.15, which declares 8.23.2 and sets the same
+  # entry (migration guide 11.46.14 -> 11.46.15 §1). GHSA-rx28-c24h-x234 (high: a message sent in fragments keeps a
+  # large backing buffer alive per fragment until memory runs out) and GHSA-w7p6-25gg-jppr (high: timed frames
+  # trigger an uncaught `TypeError` that ends the process), both `>= 8.0.0 < 8.23.2`, both reachable without
+  # authentication through the WebSocket upgrade. The old key `<8.23.0` left 8.23.0 and 8.23.1 outside it, so a
+  # requester of either would have kept a vulnerable copy. Repository advisories, not yet in GitHub's global
+  # database, so `pnpm audit` stays green without the raise. @nestjs/graphql 13.4.5 (the newest 13.x) still
+  # exact-pins 8.21.3. Remove once @nestjs/graphql pins ws >= 8.23.2.
+  'ws@>=8.0.0 <8.23.2': '8.23.2'
   # The 7.x line (deprecated subscriptions-transport-ws>ws) stays on 7.x — patched
   # release, raised 7.5.11 -> 7.5.13 on 2026-08-22 (latest 7.x).
   # 2026-11-14: raised 7.5.13 -> 7.5.14, key with it. GHSA-37g9-w4hg-h9qr (see the 8.x entry)
   # also covers `>= 7.0.0 < 7.5.14`, so the old target was itself vulnerable. This copy is live
   # here: @nestjs/graphql 13 > subscriptions-transport-ws > ws 7. 7.5.14 (2026-11-12) is the newest 7.x.
-  'ws@>=7.0.0 <7.5.14': '7.5.14'
+  # 2026-12-11 (nest-server 11.46.15): raised 7.5.14 -> 7.5.15, key with it. GHSA-rx28-c24h-x234 and
+  # GHSA-w7p6-25gg-jppr (see the 8.x entry) also cover `>= 7.0.0 < 7.5.15`, so the old target was itself
+  # vulnerable. 7.5.15 (published 2026-12-09 20:46 UTC) is the newest 7.x.
+  'ws@>=7.0.0 <7.5.15': '7.5.15'
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
   #   <=3.1.1  path traversal via percent-encoded dot segments (GHSA-q3j6-qgpj-74h6)
@@ -664,7 +685,9 @@ overrides:
   # @ts-morph/common. GHSA-49wm-jrhm-7jr8 (low, >= 11.0.3 <= 11.0.11) is fixed only in 11.0.12, published
   # 2026-12-08 18:07 UTC, which the release-age gate admits from 2026-12-09 18:08 UTC: raise key and target to it
   # then. Both are repository advisories, not yet in the global database, so `pnpm audit` stays green either way.
-  'minimatch@>=11.0.0 <11.0.11': 11.0.11
+  # 2026-12-11 (nest-server 11.46.15, migration guide 11.46.14 -> 11.46.15 §1): raised 11.0.11 -> 11.0.12, key with
+  # it, which closes GHSA-49wm-jrhm-7jr8.
+  'minimatch@>=11.0.0 <11.0.12': 11.0.12
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency
@@ -680,7 +703,12 @@ overrides:
   # requests source-map-js ^1.2.2 itself (the GHSA-68fv-2mgg-jv7q fix the lock already carries).
   # 2026-10-13: raised 8.5.29 -> 8.5.30, key with it — mirrors nest-server 11.42.15. Newest 8.x
   # past the release-age gate; it requests nanoid ^3.3.20.
-  'postcss@<8.5.30': 8.5.30
+  # 2026-12-11 (nest-server 11.46.15): raised 8.5.30 -> 8.5.34, key with it. No advisory covers 8.5.30, and the
+  # tree already resolves 8.5.34 (vite 8.4.x requests `^8.5.34`, outside the old key). Raised because the stale
+  # target was a latent pin: a requester whose range reaches below 8.5.30 (`^8.4.x`, `^8.5.29`), e.g. app-side after
+  # `lt fullstack init` hoists this file into a monorepo root, would have been held on 8.5.30 next to vite's 8.5.34.
+  # 8.5.34 (published 2026-11-27, past the release-age gate) is the newest 8.x.
+  'postcss@<8.5.34': 8.5.34
 
   # Security: CRLF injection via unescaped multipart field names/filenames in
   # form-data <4.0.6 (GHSA-hmw2-7cc7-3qxx). Transitive via
@@ -797,7 +825,13 @@ overrides:
   # past the release-age gate; fixes only, no advisory; migration guide 11.46.13 -> 11.46.14 §4). Same reasoning:
   # the framework's exact 10.6.4 never intersected `<10.6.3`, so the tree already held a single 10.6.4 copy; the
   # raise keeps a `^10` requester from being pinned to a second, older 10.6.3.
-  'nodemailer@<10.6.4': 10.6.4
+  # 2026-12-11: raised 10.6.4 -> 10.6.6, key with it — nest-server 11.46.15 declares 10.6.6 (published 2026-12-09
+  # 18:32 UTC, past the release-age gate; migration guide 11.46.14 -> 11.46.15 §1). The old target is itself inside
+  # GHSA-qmf5-h269-h7pm (medium, `<= 10.6.4`, fixed in 10.6.5: custom credential headers of an attachment fetched by
+  # URL, `httpHeaders`, are forwarded on a cross-origin redirect); 10.6.6 adds one fix in nodemailer's own fetch
+  # (cookie `Expires` parsing). Same reasoning: the framework's exact 10.6.6 never intersected `<10.6.4`; the raise
+  # keeps a `^10` requester from being pinned to a second, vulnerable 10.6.4.
+  'nodemailer@<10.6.6': 10.6.6
 
   # Security: Unhandled multipart errors / DoS in multer <2.2.0 (high), and newer
   # advisories on 2.2.0: GHSA-wc9g-mqfw-jrwm and GHSA-535w-7cp7-47q4 (high, DoS via
@@ -987,6 +1021,15 @@ overrides:
   # 26.7.2 (`compodoc -p tsconfig.json`, exit 0). GHSA-q76c-gcvw-89x9 (`< 27.1.3`) still covers it: fixed only in
   # the new major.
   'i18next@>=26.0.0 <26.7.2': 26.7.2
+
+  # Security, added 2026-12-10 (nest-server 12.15.5 / 11.46.15 set the same entry): GHSA-4x64-245j-54h4 (raw CSS
+  # delimiters re-emitted from selectors), GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (call-stack exhaustion on
+  # deeply nested selectors), all moderate, css-what `< 8.1.0`, in GitHub's global database since 2026-12-10 00:04 UTC,
+  # so `pnpm audit` turned red. Dev tooling only: @compodoc/compodoc 2.0.0 > cheerio 1.2.0 > cheerio-select 2.1.0 /
+  # css-select 5.2.2, which both request `^6.1.0`, so no re-resolve can lift it. 8.1.0 (published 2026-12-02, past the
+  # release-age gate) is the newest release and ESM-only; Node >= 20.19 loads it from CommonJS, and
+  # `compodoc -p tsconfig.json` renders the docs with it. Remove once css-select requests >= 8.1.0 itself.
+  'css-what@<8.1.0': 8.1.0
 
 
 # ---------------------------------------------------------------------------
