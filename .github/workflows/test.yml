@@ -56,6 +56,10 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
+          # Without it setup-node takes the 24.x the runner image has cached, which lags behind the security
+          # releases (24.22.3 on 2026-12-11, below engines.node `^24.24.0` and the Dockerfile's 24.24.0).
+          # pnpm only warns about the engine, so the jobs stayed green on a runtime no deployment runs.
+          check-latest: true
           cache: 'pnpm'
 
       # MongoDB and nothing else. nest-server additionally needs Redis and an S3
@@ -118,6 +122,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
+          check-latest: true # see job `check`
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -185,6 +190,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 24.x
+          check-latest: true # see job `check`
           cache: 'pnpm'
 
       - name: Install dependencies
