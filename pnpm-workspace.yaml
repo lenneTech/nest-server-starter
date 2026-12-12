@@ -981,7 +981,9 @@ overrides:
   # tsc, not webpack — the pin only feeds `nest build --webpack`. Target = newest 5.x
   # (2026-10-15). Remove once @nestjs/cli requests webpack >=5.112 itself, or with the
   # move to @nestjs/cli 12 (webpack is a peer there).
-  '@nestjs/cli>webpack': 5.112.0
+  # 2026-12-12 (nest-server 11.47.1): target raised 5.112.0 -> 5.113.0 (published 2026-11-19, past the release-age
+  # gate), the newest 5.x as this entry's rule asks; no advisory covers either. Key unchanged (parent-scoped, no range).
+  '@nestjs/cli>webpack': 5.113.0
 
   # Security: fflate <0.8.3 — `unzipSync` loops indefinitely on a crafted ZIP64 archive
   # (moderate). Dev/test only, and the path is NOT the one an audit report suggests:
