@@ -358,6 +358,11 @@ overrides:
   # `<4.13.23`, and a fresh resolve without the block lands on 4.13.24 (published 2026-12-08 01:17 UTC, past the
   # release-age gate; only a type fix, `JSONParsed` ends its recursion on a strict JSON value). 4.13.24 is the
   # newest 4.x; 5.0.0 is outside the SDK's `^4` range.
+  # 2026-12-13 (nest-server 12.16.2): NOT raised, release-age gate. 4.13.26 (published 2026-12-12 13:21 UTC; there is
+  # no 4.13.25) closes GHSA-fchq-xxfc-3c5m (low, repository advisory of 2026-12-12, `< 4.13.26`): the AWS Lambda and
+  # Lambda@Edge adapters build the request URL from an unchecked `Host` header. Nothing here loads them: the SDK and
+  # @hono/node-server import only `hono`, `hono/cors`, `hono/conninfo`, `hono/ws` and `hono/utils/mime`. Raise key and
+  # target to 4.13.26 in the first run after 2026-12-13 13:21 UTC.
   'hono@>=4.0.0 <4.13.24': 4.13.24
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
