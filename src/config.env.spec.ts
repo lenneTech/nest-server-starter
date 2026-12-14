@@ -719,6 +719,24 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
   });
 
   /*
+   * nest-server 12.17.0 reads class and handler @Roles() by one rule (`security.routeRoles`). The starter sets
+   * `combine: 'extend'` in every env, because every controller here is written that way (restrictive class, widening
+   * handlers); unset, the framework keeps its pre-12.17.0 behaviour, so the value must not get lost in one block of
+   * the matrix. `restrictedFallback` stays on the framework default (true), hence the exact match.
+   */
+  describe('route roles', () => {
+    it.each(['local', 'e2e', 'ci'])('%s lets a handler add to its class (extend)', async (env) => {
+      const { default: resolved } = await load(env);
+      expect(resolved.security?.routeRoles).toStrictEqual({ combine: 'extend' });
+    });
+
+    it.each(DEPLOYED)('%s lets a handler add to its class (extend)', async (env) => {
+      const { default: resolved } = await load(env, COMPLETE);
+      expect(resolved.security?.routeRoles).toStrictEqual({ combine: 'extend' });
+    });
+  });
+
+  /*
    * Better-Auth's JWT plugin as nest-server switches it for the configuration this file resolves (12.16.0+): off while
    * cookies are on, so the app signs in through the httpOnly session cookie alone; on when cookies are off
    * (NSC__COOKIES=false), because the lt web clients keep only a JWT, never the session token. An explicit

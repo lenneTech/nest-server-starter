@@ -114,6 +114,21 @@ const PROJECT_HEALTH_CHECK = { configs: { database: { enabled: true } }, enabled
 const PROJECT_FILE = { downloadRoles: [RoleEnum.S_USER] };
 
 /**
+ * Route roles (nest-server 12.17.0+), SHARED by `localConfig()` and `deployedConfig()`.
+ *
+ * `combine: 'extend'`: `@Roles()` on a controller or resolver is the restrictive default and a handler's `@Roles()`
+ * adds to it, the way every controller here is written (class `ADMIN`, handlers `S_USER` or `S_EVERYONE`). Role
+ * guards, the tenant guard, API tokens, Swagger, AI tools and `rolesOfRoute()` then read a route the same way. A
+ * handler narrower than an opening class role (class `S_USER`, handler `ADMIN`) is decided by the handler alone and
+ * named at boot (log context `RouteRoles`); `@Roles(..., { combine: 'override' })` states that on purpose. Unset,
+ * nest-server keeps its pre-12.17.0 behaviour, in which the role guards opened such a handler through the class.
+ *
+ * `restrictedFallback` stays on its default `true`: a route with `@Restricted()` but no `@Roles()` is guarded by those
+ * roles instead of being public. Declare routes with `@Roles()` all the same; CLAUDE.md, "Route roles".
+ */
+const PROJECT_SECURITY: IServerOptions['security'] = { routeRoles: { combine: 'extend' } };
+
+/**
  * Request body limits (nest-server 11.42.4+), SHARED by `localConfig()` and `deployedConfig()`
  * so the limit is the same in production, under `lt dev up` and in the e2e suite.
  *
@@ -676,6 +691,7 @@ function deployedConfig(
     // mongoose.uri comes from NSC__MONGOOSE__URI (no fallback in deployed envs; not needed on PostgreSQL)
     permissions: true,
     port: Number(process.env.PORT) || 3000,
+    security: PROJECT_SECURITY,
     sha256: true,
     staticAssets: PROJECT_STATIC_ASSETS,
     // swagger: deliberately unset. Since nest-server 12.7.0 setupSwagger() mounts nothing in a deployed env
@@ -843,6 +859,7 @@ function localConfig(
     // Left out on PostgreSQL: a configured `mongoose` would connect a MongoDB beside it (source `mongoose`)
     ...(database ? {} : { mongoose: localMongoose(options.dbName) }),
     port: Number(process.env.PORT) || 3000,
+    security: PROJECT_SECURITY,
     sha256: true,
     staticAssets: PROJECT_STATIC_ASSETS,
     templates: PROJECT_TEMPLATES,

@@ -363,7 +363,9 @@ overrides:
   # Lambda@Edge adapters build the request URL from an unchecked `Host` header. Nothing here loads them: the SDK and
   # @hono/node-server import only `hono`, `hono/cors`, `hono/conninfo`, `hono/ws` and `hono/utils/mime`. Raise key and
   # target to 4.13.26 in the first run after 2026-12-13 13:21 UTC.
-  'hono@>=4.0.0 <4.13.24': 4.13.24
+  # 2026-12-14 (nest-server 12.17.0): raised 4.13.24 -> 4.13.26, key with it, as announced above; 4.13.26 is past the
+  # release-age gate. nest-server's migration guide 12.16.x -> 12.17.x lifts hono to 4.13.26 as well (its lockfile).
+  'hono@>=4.0.0 <4.13.26': 4.13.26
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
   # added 2026-10-06). @nestjs/graphql 14.1.0 pins the patched 12.1.0 itself, so the entry changed

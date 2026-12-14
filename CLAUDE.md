@@ -567,6 +567,19 @@ works for a client that holds one. Better-Auth's `authClient.revokeSession({ tok
 that request yourself. Tests read the session token from the Set-Cookie header (`TestHelper.extractSessionToken`),
 never from a response body.
 
+### Route roles (nest-server 12.17.0+)
+
+`@Roles()` on the controller or resolver class is the restrictive default; `@Roles()` on a handler adds to it
+(`security.routeRoles.combine: 'extend'` in `src/config.env.ts`). A handler narrower than an opening class role
+(`S_USER`, `S_EVERYONE`) is decided by the handler alone and named at boot (log context `RouteRoles`); state the
+intent with `@Roles(RoleEnum.ADMIN, { combine: 'override' })`. A public route says `@Roles(RoleEnum.S_EVERYONE)`.
+`S_SELF` on a route grants when the route's `id` (path parameter, GraphQL or agent/MCP argument, never the body) is
+the caller's own id, decided alike by every guard.
+
+Never guard a route with `@Restricted()` alone: it restricts fields. The guards read it only where no `@Roles()`
+exists (`restrictedFallback`), and the boot names such routes. An AI tool that performs a route's action takes that
+route's roles with `rolesOfRoute(Controller, 'method')`.
+
 ### Rules
 
 1. **ALWAYS read actual source code** from `node_modules/@lenne.tech/nest-server/` before guessing framework behavior
