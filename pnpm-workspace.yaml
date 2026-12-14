@@ -329,7 +329,11 @@ overrides:
   # hold-back, no new advisory: the SDK's `^4.11.4` intersected `<4.13.23`, and a fresh resolve without the block
   # lands on 4.13.24 (published 2026-12-08 01:17 UTC, past the release-age gate; only a type fix, `JSONParsed`
   # ends its recursion on a strict JSON value). 4.13.24 is the newest 4.x; 5.0.0 is outside `^4`.
-  'hono@>=4.0.0 <4.13.24': 4.13.24
+  # 2026-12-14 (nest-server 11.48.0): raised 4.13.24 -> 4.13.26, key with it, as the framework's override and its
+  # migration guide 11.47.x -> 11.48.x ask. 4.13.26 (published 2026-12-12 13:21 UTC, past the release-age gate; there is
+  # no 4.13.25) closes GHSA-fchq-xxfc-3c5m (low, repository advisory, `< 4.13.26`): the AWS Lambda adapters build the
+  # request URL from an unchecked `Host` header. Nothing here loads them; the old entry pinned hono below the fix.
+  'hono@>=4.0.0 <4.13.26': 4.13.26
   # Security: @graphql-tools/utils — prototype pollution in mergeDeep (GHSA-7mx3-vvmw-hjmv, high,
   #   patched >=12.0.1) (added 2026-10-06, mirrors nest-server 11.42.4)
   # RUNTIME: mergeDeep runs while the GraphQL schema is assembled. LOAD-BEARING: @nestjs/graphql
@@ -687,7 +691,13 @@ overrides:
   # then. Both are repository advisories, not yet in the global database, so `pnpm audit` stays green either way.
   # 2026-12-11 (nest-server 11.46.15, migration guide 11.46.14 -> 11.46.15 §1): raised 11.0.11 -> 11.0.12, key with
   # it, which closes GHSA-49wm-jrhm-7jr8.
-  'minimatch@>=11.0.0 <11.0.12': 11.0.12
+  # 2026-12-14 (nest-server 11.48.0, dependency refresh): raised 11.0.12 -> 11.0.13, key with it. Hold-back, no advisory
+  # (none covers 11.0.12): @ts-morph/common 0.29.1 (`^11.0.1`) intersected `<11.0.12`, so the entry pinned the tree on
+  # 11.0.12 while a fresh resolve without the block lands on 11.0.13 (published 2026-12-12 22:12 UTC, past the
+  # release-age gate since 2026-12-13 22:12 UTC; keeps literal brackets when brace alternatives are merged, same
+  # dependencies). The rimraf path now runs through glob 15 (rimraf 6.1.5 requests glob ^15.0.3, which asks
+  # minimatch `^11.0.12`, inside the new key).
+  'minimatch@>=11.0.0 <11.0.13': 11.0.13
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency
@@ -708,7 +718,12 @@ overrides:
   # target was a latent pin: a requester whose range reaches below 8.5.30 (`^8.4.x`, `^8.5.29`), e.g. app-side after
   # `lt fullstack init` hoists this file into a monorepo root, would have been held on 8.5.30 next to vite's 8.5.34.
   # 8.5.34 (published 2026-11-27, past the release-age gate) is the newest 8.x.
-  'postcss@<8.5.34': 8.5.34
+  # 2026-12-14 (nest-server 11.48.0, dependency refresh): raised 8.5.34 -> 8.5.35, key with it. No advisory covers
+  # 8.5.34, and a fresh resolve already lands on 8.5.35 (vite 8.4.2 requests `^8.5.34`, outside the old key); the
+  # committed lockfile still carried 8.5.34. Raised for the same reason as on 2026-12-11: a stale target is a latent
+  # pin for any requester whose range reaches below it. 8.5.35 (published 2026-12-11 16:43 UTC, past the release-age
+  # gate) is the newest 8.x: tokenizer and `!important` parsing fixes, escapes unprocessed CSS too, source-map-js ^1.3.0.
+  'postcss@<8.5.35': 8.5.35
 
   # Security: CRLF injection via unescaped multipart field names/filenames in
   # form-data <4.0.6 (GHSA-hmw2-7cc7-3qxx). Transitive via

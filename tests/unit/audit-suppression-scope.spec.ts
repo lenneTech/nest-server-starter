@@ -32,7 +32,7 @@ const ROOT = join(__dirname, '../..');
  * (deepmerge, via @nestjs/cli 11 > fork-ts-checker-webpack-plugin, an advisory with no patched release at all), was
  * here from 11.43.4 until 11.46.6: GitHub withdrew it on 2026-11-16, and entry and guard left together, as in
  * nest-server 11.46.6.
- * - GHSA-3g3m-2fjr-6pw4 (glob, via @nestjs/cli 11, which pins 13.0.6; rimraf 6.1.4 requests glob 14 itself): dev
+ * - GHSA-3g3m-2fjr-6pw4 (glob, via @nestjs/cli 11, which pins 13.0.6; rimraf 6.1.5 requests glob 15 itself): dev
  *   tooling only — any glob in the production tree voids it.
  * - GHSA-qxr8-q827-836c (glob, via @nestjs/cli 11), since 11.46.8: the same consumer and the same argument as
  *   GHSA-3g3m-2fjr-6pw4, fixed only in glob 14.0.6.
