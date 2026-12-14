@@ -846,7 +846,11 @@ overrides:
   # URL, `httpHeaders`, are forwarded on a cross-origin redirect); 10.6.6 adds one fix in nodemailer's own fetch
   # (cookie `Expires` parsing). Same reasoning: the framework's exact 10.6.6 never intersected `<10.6.4`; the raise
   # keeps a `^10` requester from being pinned to a second, vulnerable 10.6.4.
-  'nodemailer@<10.6.6': 10.6.6
+  # 2026-12-14 (nest-server 11.48.2): raised 10.6.6 -> 10.6.7, key with it — nest-server 11.48.2 pins 10.6.7, as main's
+  # 12.17.1. 10.6.6 is inside GHSA-2rr7-3r8j-j22f (high) and GHSA-7j7x-qp4q-rwj3 (medium): an address such as
+  # `user@evil.com @company.com` went to evil.com while a domain check approved company.com. Inside the release-age gate
+  # until 2026-12-14 17:30 UTC, hence the minimumReleaseAgeExclude entry.
+  'nodemailer@<10.6.7': 10.6.7
 
   # Security: Unhandled multipart errors / DoS in multer <2.2.0 (high), and newer
   # advisories on 2.2.0: GHSA-wc9g-mqfw-jrwm and GHSA-535w-7cp7-47q4 (high, DoS via
@@ -1132,6 +1136,11 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
+  # 2026-12-14 (nest-server 11.48.2): added, security fix. nest-server 11.48.2 pins nodemailer 10.6.7 exactly, which closes
+  # GHSA-2rr7-3r8j-j22f (high) and GHSA-7j7x-qp4q-rwj3 (medium), repository advisories not yet in the global database.
+  # Published 2026-12-13 17:29 UTC with SLSA provenance from nodemailer's release workflow; it clears the release-age gate
+  # on 2026-12-14 17:30 UTC. Remove the entry in the first run after that, as with undici below.
+  - 'nodemailer@10.6.7'
   # 2026-12-06: removed 'undici@7.30.5' (added 2026-12-04, security fix): the version cleared the release-age
   # gate on 2026-12-05 13:05 UTC, so the entry was inert. Mirrors nest-server.
   # 2026-08-22: removed six machine-written entries left behind by `pnpm audit --fix`
