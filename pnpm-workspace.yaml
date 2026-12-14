@@ -697,7 +697,10 @@ overrides:
   # 2026-12-11 (nest-server 12.15.5, migration guide 12.15.4 -> 12.15.5 §1): raised 11.0.11 -> 11.0.12, key with
   # it, which closes GHSA-49wm-jrhm-7jr8. @nestjs/cli 12.0.15 (the newest) still exact-pins 11.0.9: remove the
   # entry once it pins >= 11.0.12 itself.
-  'minimatch@>=11.0.0 <11.0.12': 11.0.12
+  # 2026-12-14: raised 11.0.12 -> 11.0.13, key with it. No advisory covers 11.0.12; the old key held the `^11`
+  # requesters (@ts-morph/common, glob via rimraf) one release back. 11.0.13 (published 2026-12-12 22:12 UTC, past the
+  # release-age gate, SLSA provenance) only keeps literal brackets when merging brace alternatives.
+  'minimatch@>=11.0.0 <11.0.13': 11.0.13
 
   # Security, added 2026-11-19 (nest-server 12.10.0, same entry): GHSA-5jr9-983r-c8x4 (high, ReDoS in the
   # nesting regexp via an unclosed $t( in interpolated values, patched 26.4.4) and GHSA-6jcc-5g8w-32mx
@@ -892,7 +895,11 @@ overrides:
   # attachment fetched by URL, `httpHeaders`, are forwarded on a cross-origin redirect); 10.6.6 adds one fix in
   # nodemailer's own fetch (cookie `Expires` parsing). Same reasoning: the framework's exact 10.6.6 never
   # intersected `<10.6.4`; the raise keeps a `^10` requester from being pinned to a second, vulnerable 10.6.4.
-  'nodemailer@<10.6.6': 10.6.6
+  # 2026-12-14: raised 10.6.6 -> 10.6.7, key with it — nest-server 12.17.1 pins 10.6.7 (migration guide 12.17.0 ->
+  # 12.17.1: "a project that pins nodemailer itself raises it to 10.6.7"). 10.6.6 is inside GHSA-2rr7-3r8j-j22f (high) and
+  # GHSA-7j7x-qp4q-rwj3 (medium): an address such as `user@evil.com @company.com` went to evil.com while a domain check
+  # approved company.com. Inside the release-age gate until 2026-12-14 17:30 UTC, hence the minimumReleaseAgeExclude entry.
+  'nodemailer@<10.6.7': 10.6.7
 
   # REMOVED 2026-10-29: 'multer@>=2.0.0 <2.5.0': 2.5.0 (GHSA-q7qp-rjg7-q26m and the older
   # multer advisories). It was a LOCKSTEP entry mirroring the framework's, and nest-server 12.1.0
@@ -1125,6 +1132,11 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
+  # 2026-12-14 (nest-server 12.17.1): added, security fix. nest-server 12.17.1 pins nodemailer 10.6.7 exactly, which closes
+  # GHSA-2rr7-3r8j-j22f (high) and GHSA-7j7x-qp4q-rwj3 (medium), repository advisories not yet in the global database.
+  # Published 2026-12-13 17:29 UTC with SLSA provenance from nodemailer's release workflow; it clears the release-age gate
+  # on 2026-12-14 17:30 UTC. Remove the entry in the first run after that, as with undici below.
+  - 'nodemailer@10.6.7'
   # 2026-12-06: removed 'undici@7.30.5' (added 2026-12-04, security fix): the version cleared the release-age
   # gate on 2026-12-05 13:05 UTC, so the entry was inert. Mirrors nest-server.
   # 2026-08-22: removed six machine-written entries left behind by `pnpm audit --fix`
