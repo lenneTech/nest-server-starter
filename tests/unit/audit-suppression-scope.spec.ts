@@ -91,7 +91,7 @@ const ROOT = join(import.meta.dirname, '../..');
 const DEV_ONLY_SUPPRESSIONS: { ghsa: string; pkg: string; prodVia?: string; vulnerableInProd: RegExp }[] = [
   // Vulnerable range is < 11.0.1; the production tree carries minimatch 11 only (via @ts-morph/common 0.29.1).
   { ghsa: 'GHSA-g3hv-75wg-m249', pkg: 'minimatch', vulnerableInProd: /minimatch@(?:\d|10)\.|minimatch@11\.0\.0\b/ },
-  // Vulnerable range is >= 7.4.0 <= 11.0.7; the production tree carries minimatch 11.0.9 only.
+  // Vulnerable range is >= 7.4.0 <= 11.0.7; the production tree carries one patched minimatch 11.x only (11.0.8 or later).
   {
     ghsa: 'GHSA-c859-jr93-m5j4',
     pkg: 'minimatch',
