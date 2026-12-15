@@ -370,7 +370,16 @@ overrides:
   # target to 4.13.26 in the first run after 2026-12-13 13:21 UTC.
   # 2026-12-14 (nest-server 12.17.0): raised 4.13.24 -> 4.13.26, key with it, as announced above; 4.13.26 is past the
   # release-age gate. nest-server's migration guide 12.16.x -> 12.17.x lifts hono to 4.13.26 as well (its lockfile).
-  'hono@>=4.0.0 <4.13.26': 4.13.26
+  # 2026-12-14 (nest-server 12.19.0): NOT raised, release-age gate. 4.13.27 (published 2026-12-14 08:31 UTC) closes five
+  # medium repository advisories of 2026-12-14 that all cover 4.13.26: GHSA-j3r2-rrfw-mq2r (`validator()` skips a
+  # `Content-Type` with more than one media type), GHSA-w7f3-43qv-6mx9 and GHSA-4g8q-x826-x59j (TrieRouter middleware
+  # bypass: an empty segment at a mid-path wildcard in `except()`, a constrained parameter with a trailing slash),
+  # GHSA-35wx-x9pq-979x (`app.mount()` with a trailing `/*` skips middleware scoped inside the prefix) and
+  # GHSA-wc4m-2pcm-27j4 (LinearRouter of `hono/quick`). None is in the global advisory database yet, so `pnpm audit`
+  # stays green on 4.13.26. Raise key and target to 4.13.27 in the first run after 2026-12-15 08:31 UTC.
+  # 2026-12-15 (nest-server 12.19.0): raised 4.13.26 -> 4.13.27, key with it, as announced above; 4.13.27 is past the
+  # release-age gate and the newest 4.x.
+  'hono@>=4.0.0 <4.13.27': 4.13.27
 
   # REMOVED 2026-10-29: '@graphql-tools/utils@>=12.0.0 <12.1.0': 12.1.0 (GHSA-7mx3-vvmw-hjmv,
   # added 2026-10-06). @nestjs/graphql 14.1.0 pins the patched 12.1.0 itself, so the entry changed
