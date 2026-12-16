@@ -20,7 +20,9 @@ import { exec } from 'child_process';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 
+// #region rest
 import packageJson from '../package.json' with { type: 'json' };
+// #endregion rest
 import envConfig from './config.env.js';
 // #region rest
 import { PersistenceModel } from './server/common/models/persistence.model.js';

@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { type Db, type Filter, MongoClient, ObjectId } from 'mongodb';
+import { type Db, type Document, type Filter, MongoClient, ObjectId } from 'mongodb';
 import { Client } from 'pg';
 
 import { deriveTestDbUri, splitMongoUri } from './db-lifecycle.reporter.js';
@@ -42,7 +42,10 @@ export interface TestDb {
 }
 
 /** A record as the API returns it */
-export type TestRecord = Record<string, any> & { id: string };
+export type TestRecord = Record<string, unknown> & { id: string };
+
+/** A raw MongoDB document: its `_id` is an ObjectId, or the string itself where an id is none (see toObjectId) */
+type RawDocument = Document & { _id: ObjectId | string };
 
 /** Users by exact email, by id or by several ids */
 export interface UserMatch {
@@ -185,17 +188,17 @@ class MongoTestDb implements TestDb {
   }
 
   async countUsers(match: UserMatch): Promise<number> {
-    return this.db.collection('users').countDocuments(this.userFilter(match));
+    return this.db.collection<RawDocument>('users').countDocuments(this.userFilter(match));
   }
 
   async deleteFile(id: string): Promise<void> {
     const fileId = toObjectId(id);
-    await this.db.collection('fs.files').deleteOne({ _id: fileId } as Filter<any>);
-    await this.db.collection('fs.chunks').deleteMany({ files_id: fileId } as Filter<any>);
+    await this.db.collection<RawDocument>('fs.files').deleteOne({ _id: fileId });
+    await this.db.collection('fs.chunks').deleteMany({ files_id: fileId });
   }
 
   async deleteUsers(match: UserMatch): Promise<void> {
-    const users = await this.db.collection('users').find(this.userFilter(match, true)).toArray();
+    const users = await this.db.collection<RawDocument>('users').find(this.userFilter(match, true)).toArray();
     // Better-Auth stores a user reference as the ObjectId, older rows as its string, a migrated user by its iamId
     const forms = users.flatMap((user) => [user._id, String(user._id), ...(user.iamId ? [user.iamId] : [])]);
     for (const collection of ['session', 'account', 'twoFactor', 'passkey']) {
@@ -203,14 +206,14 @@ class MongoTestDb implements TestDb {
     }
     // Reset and verification values carry the user id as their value
     await this.db.collection('verification').deleteMany({ value: { $in: forms.map(String) } });
-    await this.db.collection('users').deleteMany({ _id: { $in: users.map((user) => user._id) } });
+    await this.db.collection<RawDocument>('users').deleteMany({ _id: { $in: users.map((user) => user._id) } });
   }
 
   async findFile(match: FileMatch): Promise<null | TestRecord> {
-    const filter = match.id ? { _id: toObjectId(match.id) } : { filename: match.filename };
+    const filter: Filter<RawDocument> = match.id ? { _id: toObjectId(match.id) } : { filename: match.filename };
     const [file] = await this.db
-      .collection('fs.files')
-      .find(filter as Filter<any>)
+      .collection<RawDocument>('fs.files')
+      .find(filter)
       .sort({ uploadDate: -1 })
       .limit(1)
       .toArray();
@@ -218,15 +221,15 @@ class MongoTestDb implements TestDb {
   }
 
   async findUser(match: UserMatch): Promise<null | TestRecord> {
-    const user = await this.db.collection('users').findOne(this.userFilter(match));
+    const user = await this.db.collection<RawDocument>('users').findOne(this.userFilter(match));
     return user ? { ...user, id: String(user._id) } : null;
   }
 
   async updateUser(match: UserMatch, set: Record<string, unknown>): Promise<void> {
-    await this.db.collection('users').updateMany(this.userFilter(match, true), { $set: set });
+    await this.db.collection<RawDocument>('users').updateMany(this.userFilter(match, true), { $set: set });
   }
 
-  protected userFilter(match: UserMatch, refuseEmpty = false): Filter<any> {
+  protected userFilter(match: UserMatch, refuseEmpty = false): Filter<RawDocument> {
     if (match.ids) {
       return { _id: { $in: match.ids.map(toObjectId) } };
     }
@@ -290,7 +293,7 @@ class PostgresTestDb implements TestDb {
     for (const table of ['filesystem_files', 's3_files']) {
       const { rows } = await this.pg
         .query(`SELECT * FROM ${table} WHERE ${column} = $1 ORDER BY upload_date DESC NULLS LAST LIMIT 1`, [value])
-        .catch(() => ({ rows: [] as Record<string, any>[] }));
+        .catch(() => ({ rows: [] as Record<string, unknown>[] }));
       if (rows[0]) {
         return camelCase(rows[0]) as TestRecord;
       }
@@ -360,7 +363,7 @@ function snakeCase(field: string): string {
 }
 
 /** A row as the API returns it: camelCase fields, and a column never written left out (not `null`), as on MongoDB */
-function camelCase(row: Record<string, any>): Record<string, any> {
+function camelCase(row: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(row)
       .filter(([, value]) => value !== null)

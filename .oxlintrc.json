@@ -11,6 +11,19 @@
   },
   "rules": {
     "eqeqeq": "warn",
+    // `any` switches type checking off for everything it touches, so a wrong field or a changed API answer compiles.
+    // Write the real type; in tests type the answer (`const res: User = await testHelper.rest(…)`), and use `unknown`
+    // where the shape is truly open. `lint` and `lint:fix` run with --deny-warnings, so a warning fails `check`.
+    "typescript/no-explicit-any": "warn",
+    // A suppression has to say why: @ts-ignore and @ts-nocheck hide every error of a line or file, including the next
+    // one; @ts-expect-error fails once the error is gone and needs a description of at least ten characters.
+    "typescript/ban-ts-comment": ["warn", {
+      "minimumDescriptionLength": 10,
+      "ts-check": false,
+      "ts-expect-error": "allow-with-description",
+      "ts-ignore": true,
+      "ts-nocheck": true
+    }],
     "no-console": ["warn", { "allow": ["warn", "error", "info", "debug", "trace", "time", "timeEnd", "group", "groupEnd"] }],
     // Covers nest-server's own allow list: in vendor mode this config also lints the framework core in src/core/,
     // whose third-party internals (mongoose `$__`, pg's `_activeQuery`/`_queryQueue`/`_sentQueryQueue`) cannot be
@@ -91,6 +104,16 @@
   },
   "overrides": [
     {
+      // Server code logs through Nest's `Logger`: only it honours the log levels resolveLogLevels() sets per
+      // environment, and its lines carry the context. A `console.*` call there bypasses both. src/main.ts stays on the
+      // allow list above ("Server started at" is the readiness line check:server-start waits for), and so do
+      // config.env.ts and the migrate CLI (override below), which run before or outside Nest.
+      "files": ["src/server/**"],
+      "rules": {
+        "no-console": "warn"
+      }
+    },
+    {
       "files": ["**/migrate/cli/**", "**/migrate/migration-runner.ts"],
       "rules": {
         "no-console": "off"
@@ -103,11 +126,15 @@
       }
     },
     {
-      // The vendored framework core (vendor mode only) gets the exception nest-server's .oxlintrc.json has: the core
-      // reverses only fresh arrays, and `toReversed()` is not in the ES2022 lib. Scoped to src/core/ so project code
-      // keeps the rule.
+      // The vendored framework core (vendor mode only) gets the exceptions nest-server's .oxlintrc.json has: the core
+      // reverses only fresh arrays, and `toReversed()` is not in the ES2022 lib. nest-server does not enforce
+      // no-explicit-any or ban-ts-comment (its 12.16.1 core has about 1,600 explicit `any`), and src/core/ mirrors
+      // upstream, so with --deny-warnings every vendor-mode project would fail lint on code it must not edit here.
+      // Scoped to src/core/ so project code keeps the rules.
       "files": ["src/core/**"],
       "rules": {
+        "typescript/ban-ts-comment": "off",
+        "typescript/no-explicit-any": "off",
         "unicorn/no-array-reverse": "off"
       }
     }

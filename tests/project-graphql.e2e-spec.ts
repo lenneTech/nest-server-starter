@@ -175,7 +175,7 @@ describe('Project GraphQL (e2e)', () => {
       skip: 1,
       sort: [{ field: 'firstName', order: SortOrderEnum.DESC }],
     };
-    const res: any = await testHelper.graphQl(
+    const res: { items: User[]; totalCount: number } = await testHelper.graphQl(
       {
         arguments: { ...args },
         fields: [{ items: ['id', 'email', 'firstName', 'lastName'] }, 'totalCount'],
@@ -214,7 +214,7 @@ describe('Project GraphQL (e2e)', () => {
       samples: 1,
       sort: [{ field: 'email', order: SortOrderEnum.DESC }],
     };
-    const res: any = await testHelper.graphQl(
+    const res: User[] = await testHelper.graphQl(
       {
         arguments: { ...args },
         fields: ['id', 'email', 'firstName', 'lastName'],
@@ -228,7 +228,7 @@ describe('Project GraphQL (e2e)', () => {
     const email = res[0].email;
     let otherEmail = res[0].email;
     while (email === otherEmail) {
-      const otherRes: any = await testHelper.graphQl(
+      const otherRes: User[] = await testHelper.graphQl(
         {
           arguments: { ...args },
           fields: ['id', 'email', 'firstName', 'lastName'],
@@ -255,7 +255,7 @@ describe('Project GraphQL (e2e)', () => {
     await db.updateUser({ id: users[users.length - 1].id }, { roles: ['admin'] });
 
     for (const user of users) {
-      const res: any = await testHelper.graphQl(
+      const res: User = await testHelper.graphQl(
         {
           arguments: {
             id: user.id,

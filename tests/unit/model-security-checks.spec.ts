@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FileInfo } from '../../src/server/modules/file/file-info.model.js';
 import { Meta } from '../../src/server/modules/meta/meta.model.js';
+import { User } from '../../src/server/modules/user/user.model.js';
 
 /**
  * What `securityCheck()` of the starter's own models hands to whom.
@@ -13,9 +14,9 @@ import { Meta } from '../../src/server/modules/meta/meta.model.js';
  * mode, the four callers the CheckSecurityInterceptor passes in.
  */
 
-/** A caller as the interceptor sees it: only `hasRole()` matters to these checks. */
-function caller(roles: string[]): any {
-  return { hasRole: (role: string | string[]) => [role].flat().some((r) => roles.includes(r)), id: 'u1', roles };
+/** A caller as the interceptor sees it: a user with these roles, answering `hasRole()` as the real model does. */
+function caller(roles: string[]): User {
+  return User.map({ id: 'u1', roles });
 }
 
 const ADMIN = caller([RoleEnum.ADMIN]);

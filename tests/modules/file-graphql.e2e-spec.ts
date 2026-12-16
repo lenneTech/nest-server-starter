@@ -13,6 +13,12 @@ import { User } from '../../src/server/modules/user/user.model.js';
 import { imports, ServerModule } from '../../src/server/server.module.js';
 import { openTestDb, type TestDb } from '../test-db.js';
 
+/** A GraphQL answer that carries errors, as TestHelper.graphQl() returns it */
+type GraphQlErrorResponse = {
+  data?: unknown;
+  errors: { extensions: { code?: string; originalError?: { statusCode?: number } }; message: string }[];
+};
+
 /**
  * Helper to hash password with SHA256 if enabled in config
  */
@@ -28,13 +34,13 @@ function hashPassword(password: string): string {
 // =====================================================================================================================
 
 /** A file in the file store (GridFS on MongoDB, the filesystem driver on PostgreSQL), as tests/test-db.ts returns it */
-interface StoredFile {
+type StoredFile = {
   contentType: string;
   filename: string;
   id: string;
   length: number;
   metadata?: Record<string, unknown>;
-}
+};
 
 interface TusCreateOptions {
   filename: string;
@@ -366,7 +372,7 @@ describe('File Module GraphQL (e2e)', () => {
 
     // Write and send file. Flag 'wx' fails instead of following a pre-existing symlink.
     await fs.promises.writeFile(local, fileContent, { flag: 'wx' });
-    const res: any = await testHelper.graphQl(
+    const res: FileInfo = await testHelper.graphQl(
       {
         arguments: { file: new VariableType('file') },
         fields: ['id', 'filename'],
@@ -386,7 +392,7 @@ describe('File Module GraphQL (e2e)', () => {
   });
 
   it('getFileInfoForGraphQLFile', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: FileInfo = await testHelper.graphQl(
       {
         arguments: { filename: fileInfo.filename },
         fields: ['id', 'filename'],
@@ -406,7 +412,7 @@ describe('File Module GraphQL (e2e)', () => {
   });
 
   it('deleteGraphQLFile', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: FileInfo = await testHelper.graphQl(
       {
         arguments: { filename: fileInfo.filename },
         fields: ['id'],
@@ -419,7 +425,7 @@ describe('File Module GraphQL (e2e)', () => {
   });
 
   it('getGraphQLFileInfo', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: FileInfo | null = await testHelper.graphQl(
       {
         arguments: { filename: fileInfo.filename },
         fields: ['id', 'filename'],
@@ -440,7 +446,7 @@ describe('File Module GraphQL (e2e)', () => {
     // Write and send files. Flag 'wx' fails instead of following a pre-existing symlink.
     await fs.promises.writeFile(local1, 'Hello GraphQL 1', { flag: 'wx' });
     await fs.promises.writeFile(local2, 'Hello GraphQL 2', { flag: 'wx' });
-    const res: any = await testHelper.graphQl(
+    const res: FileInfo[] = await testHelper.graphQl(
       {
         arguments: { files: new VariableType('files') },
         fields: ['id', 'filename'],
@@ -486,7 +492,7 @@ describe('File Module GraphQL (e2e)', () => {
     });
 
     it('should get TUS file info via GraphQL', async () => {
-      const res: any = await testHelper.graphQl(
+      const res: FileInfo = await testHelper.graphQl(
         {
           arguments: { filename: tusTestFile.filename },
           fields: ['id', 'filename', 'contentType', 'length'],
@@ -530,20 +536,20 @@ describe('File Module GraphQL (e2e)', () => {
     }
 
     it('denies getFileInfo to a non-admin user', async () => {
-      const asAdmin: any = await testHelper.graphQl(infoQuery(), { cookies: users[0].token });
+      const asAdmin: FileInfo = await testHelper.graphQl(infoQuery(), { cookies: users[0].token });
       expect(asAdmin.filename).toBe(tusTestFile.filename);
 
-      const asUser: any = await testHelper.graphQl(infoQuery(), { cookies: users[1].token });
+      const asUser: FileInfo | null = await testHelper.graphQl(infoQuery(), { cookies: users[1].token });
       expect(asUser).toEqual(null);
     });
 
     it('denies getFileInfo to an unauthenticated caller', async () => {
-      const anonymous: any = await testHelper.graphQl(infoQuery());
+      const anonymous: FileInfo | null = await testHelper.graphQl(infoQuery());
       expect(anonymous).toEqual(null);
     });
 
     it('denies deleteFile to a non-admin user', async () => {
-      const res: any = await testHelper.graphQl(
+      const res: GraphQlErrorResponse = await testHelper.graphQl(
         {
           arguments: { filename: tusTestFile.filename },
           fields: ['id'],
@@ -575,7 +581,7 @@ describe('File Module GraphQL (e2e)', () => {
     await db.updateUser({ id: users[users.length - 1].id }, { roles: ['admin'] });
 
     for (const user of users) {
-      const res: any = await testHelper.graphQl(
+      const res: User = await testHelper.graphQl(
         {
           arguments: {
             id: user.id,

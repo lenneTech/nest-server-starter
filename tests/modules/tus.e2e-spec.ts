@@ -13,13 +13,13 @@ import { openTestDb, type TestDb } from '../test-db.js';
 // =====================================================================================================================
 
 /** A file in the file store (GridFS on MongoDB, the filesystem driver on PostgreSQL), as tests/test-db.ts returns it */
-interface StoredFile {
+type StoredFile = {
   contentType: string;
   filename: string;
   id: string;
   length: number;
   metadata?: Record<string, unknown>;
-}
+};
 
 // =====================================================================================================================
 // Types & Interfaces
@@ -792,7 +792,7 @@ describe('TUS Module (e2e)', () => {
       uploadedFiles.push(result);
 
       // Verify file size in the file store
-      const storedFile = await db.findFile({ id: result.storedFileId! });
+      const storedFile = (await db.findFile({ id: result.storedFileId! })) as null | StoredFile;
       expect(storedFile!.length).toBe(largeData.length);
     });
   });
@@ -852,7 +852,7 @@ describe('TUS Module (e2e)', () => {
       uploadedFiles.push(result);
 
       // Check metadata in the file store
-      const storedFile = await db.findFile({ id: result.storedFileId! });
+      const storedFile = (await db.findFile({ id: result.storedFileId! })) as null | StoredFile;
 
       expect(storedFile!.metadata).toBeDefined();
       expect(storedFile!.metadata!.tusUploadId).toBeDefined();

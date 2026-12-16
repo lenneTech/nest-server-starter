@@ -21,6 +21,14 @@ import {
 import { ConsoleLogger, Logger, type LogLevel } from '@nestjs/common';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** The object form of `betterAuth` (`true` / `false` carry no options), so a test reads its fields typed. */
+function betterAuthObject(
+  options?: Partial<IServerOptions>,
+): Exclude<IServerOptions['betterAuth'], boolean> | undefined {
+  const betterAuth = options?.betterAuth;
+  return typeof betterAuth === 'object' ? betterAuth : undefined;
+}
+
 describe('config.env.ts — cross-subdomain cookies', () => {
   const ORIG_BASE_URL = process.env.BASE_URL;
   const ORIG_NODE_ENV = process.env.NODE_ENV;
@@ -59,21 +67,21 @@ describe('config.env.ts — cross-subdomain cookies', () => {
 
   it('does NOT enable crossSubDomainCookies without BASE_URL (classic localhost dev)', async () => {
     const { config } = await import('./config.env.js');
-    const ba: any = config.local?.betterAuth;
+    const ba = betterAuthObject(config.local);
     expect(ba?.crossSubDomainCookies).toBeUndefined();
   });
 
   it('enables crossSubDomainCookies when BASE_URL is set (lt dev mode)', async () => {
     process.env.BASE_URL = 'https://api.crm.localhost';
     const { config } = await import('./config.env.js');
-    const ba: any = config.local?.betterAuth;
+    const ba = betterAuthObject(config.local);
     expect(ba?.crossSubDomainCookies).toBe(true);
   });
 
   it('does NOT enable crossSubDomainCookies when BASE_URL is the Vite asset path "/"', async () => {
     process.env.BASE_URL = '/';
     const { config } = await import('./config.env.js');
-    const ba: any = config.local?.betterAuth;
+    const ba = betterAuthObject(config.local);
     expect(ba?.crossSubDomainCookies).toBeUndefined();
   });
 });
@@ -113,9 +121,7 @@ describe('config.env.ts — SMTP transport security', () => {
     if (env.SMTP_REQUIRE_TLS !== undefined) process.env.SMTP_REQUIRE_TLS = env.SMTP_REQUIRE_TLS;
     process.env.NODE_ENV = 'local';
     const { config } = await import('./config.env.js');
-    return (config.production as any)?.email?.smtp as
-      | { port?: number; requireTLS?: boolean; secure?: boolean }
-      | undefined;
+    return config.production?.email?.smtp as { port?: number; requireTLS?: boolean; secure?: boolean } | undefined;
   }
 
   afterEach(() => {

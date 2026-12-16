@@ -9,7 +9,7 @@ import {
   RoleEnum,
 } from '@lenne.tech/nest-server';
 import { Injectable, Optional } from '@nestjs/common';
-import type { Connection } from 'mongoose';
+import type { Connection, Types } from 'mongoose';
 
 /**
  * File service
@@ -116,7 +116,7 @@ export class FileService extends CoreFileService {
    * route authorizes on the by-name lookup alone and then redirects.
    */
   protected override async checkRights(
-    input: any,
+    input: string | Types.ObjectId,
     options?: FileServiceOptions & { checkInputType: FileInputCheckType },
   ): Promise<boolean> {
     // Writes, list queries and forced (system) calls keep the coarse role gate
@@ -131,7 +131,9 @@ export class FileService extends CoreFileService {
     // Read the RAW document: the public getFileInfo() runs prepareOutput() and
     // strips `metadata` — the very field this decision rests on.
     const raw =
-      options.checkInputType === 'id' ? await this.getRawFileInfo(input) : await this.getRawFileInfoByName(input);
+      options.checkInputType === 'id'
+        ? await this.getRawFileInfo(input)
+        : await this.getRawFileInfoByName(String(input));
 
     // Optional chaining is load-bearing: without a user this must DENY, not throw.
     // `String(undefined)` cannot equal a real owner id, so the comparison fails closed.

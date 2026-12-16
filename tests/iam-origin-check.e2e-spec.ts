@@ -19,6 +19,7 @@ import {
   resolveAppUrlFromConfig,
   TestHelper,
 } from '@lenne.tech/nest-server';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'crypto';
 
@@ -27,13 +28,16 @@ import { openTestDb, type TestDb } from './test-db.js';
 
 const FOREIGN_ORIGIN = 'https://evil.example';
 
+/** The raw answer TestHelper.rest() returns with `returnResponse: true` (a supertest response) */
+type RawResponse = { body: unknown; headers: Record<string, string | string[] | undefined> };
+
 /** The client hashes the password before it is sent when `sha256` is on, as the app does. */
 function hashPassword(password: string): string {
   return envConfig.sha256 ? createHash('sha256').update(password).digest('hex') : password;
 }
 
 describe('IAM origin check switched on (e2e)', () => {
-  let app;
+  let app: NestExpressApplication;
   let testHelper: TestHelper;
   let db: TestDb;
   let appOrigin: string;
@@ -47,7 +51,7 @@ describe('IAM origin check switched on (e2e)', () => {
     // Switched on BEFORE the server module is loaded: `CoreModule.forRoot(envConfig)` runs when
     // server.module.js is imported, and each e2e file has its own module graph (isolate: true).
     const betterAuth = typeof envConfig.betterAuth === 'object' ? envConfig.betterAuth : {};
-    const options = (betterAuth.options ?? {}) as Record<string, any>;
+    const options = (betterAuth.options ?? {}) as Record<string, unknown> & { advanced?: Record<string, unknown> };
     envConfig.betterAuth = {
       ...betterAuth,
       options: { ...options, advanced: { ...options.advanced, disableOriginCheck: false } },
@@ -68,15 +72,15 @@ describe('IAM origin check switched on (e2e)', () => {
 
     // Without this, every refusal below could come from somewhere else and every acceptance would
     // prove nothing: the switch has to have reached Better-Auth.
-    const context: any = await (app.get(CoreBetterAuthService).getInstance() as any).$context;
-    expect(context.skipOriginCheck).toBe(false);
+    const context = await app.get(CoreBetterAuthService).getInstance()?.$context;
+    expect(context?.skipOriginCheck).toBe(false);
 
     // The origin the app is served under, resolved the way nest-server resolves it at runtime
     // (`APP_URL`, else the localhost default of local / e2e / ci).
     const appUrl = resolveAppUrlFromConfig(app.get(ConfigService));
     expect(appUrl).toBeTruthy();
     appOrigin = new URL(appUrl as string).origin;
-    expect(context.trustedOrigins).toContain(appOrigin);
+    expect(context?.trustedOrigins).toContain(appOrigin);
 
     await testHelper.rest('/iam/sign-up/email', {
       method: 'POST',
@@ -96,7 +100,7 @@ describe('IAM origin check switched on (e2e)', () => {
 
   describe('sign-in', () => {
     it('signs in from the app origin', async () => {
-      const res: any = await testHelper.rest('/iam/sign-in/email', {
+      const res: RawResponse = await testHelper.rest('/iam/sign-in/email', {
         headers: { origin: appOrigin, 'sec-fetch-mode': 'cors', 'sec-fetch-site': 'same-site' },
         method: 'POST',
         payload: { email, password: hashPassword(password) },
@@ -106,7 +110,7 @@ describe('IAM origin check switched on (e2e)', () => {
       expect(TestHelper.extractSessionToken(res)).toBeTruthy();
       // The cookies exactly as the browser would send them back: Better-Auth's own handler reads the
       // SIGNED session cookie, not the bare token.
-      const setCookie = res.headers['set-cookie'];
+      const setCookie = res.headers['set-cookie'] ?? [];
       sessionCookies = (Array.isArray(setCookie) ? setCookie : [setCookie])
         .map((c: string) => c.split(';')[0])
         .join('; ');
@@ -139,12 +143,12 @@ describe('IAM origin check switched on (e2e)', () => {
     });
 
     it('refuses the "undefined/…" value a missing siteUrl produces', async () => {
-      const res: any = await requestReset('undefined/auth/reset-password', 403);
+      const res: RawResponse = await requestReset('undefined/auth/reset-password', 403);
       expect(JSON.stringify(res.body)).toContain('INVALID_REDIRECT_URL');
     });
 
     it('refuses a redirect to a foreign origin', async () => {
-      const res: any = await requestReset(`${FOREIGN_ORIGIN}/auth/reset-password`, 403);
+      const res: RawResponse = await requestReset(`${FOREIGN_ORIGIN}/auth/reset-password`, 403);
       expect(JSON.stringify(res.body)).toContain('INVALID_REDIRECT_URL');
     });
   });
@@ -166,7 +170,7 @@ describe('IAM origin check switched on (e2e)', () => {
     });
 
     it('is refused from a foreign origin even with a valid session cookie', async () => {
-      const res: any = await revokeOthers(FOREIGN_ORIGIN, 403);
+      const res: RawResponse = await revokeOthers(FOREIGN_ORIGIN, 403);
       expect(JSON.stringify(res.body)).toContain('INVALID_ORIGIN');
     });
   });

@@ -1,5 +1,6 @@
 import { HttpExceptionLogFilter, TestHelper } from '@lenne.tech/nest-server';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { IntrospectionQuery } from 'graphql';
 import { PubSub } from 'graphql-subscriptions';
 
 import envConfig from '../src/config.env.js';
@@ -55,7 +56,7 @@ describe('Common GraphQL (e2e)', () => {
    * Get Schema
    */
   it('get schema', async () => {
-    const res: any = await testHelper.rest('/graphql', {
+    const res: { data: IntrospectionQuery } = await testHelper.rest('/graphql', {
       headers: {
         'content-type': 'application/json',
         'x-apollo-operation-name': 'IntrospectionQuery',

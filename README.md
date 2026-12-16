@@ -50,7 +50,8 @@ $ pnpm run start:dev
 Since the server is based on [Nest](https://nestjs.com/), you can find all information about extending your server
 in the [documentation of Nest](https://docs.nestjs.com/).
 
-To create a new Module with model, inputs, resolver and service you can use the [CLI](https://github.com/lenneTech/cli):
+To create a new Module with model, inputs, resolver and service you can use the [CLI](https://github.com/lenneTech/cli)
+(lt CLI >= 1.62.1: `pnpm run lint` fails on every warning, and older versions generate code it rejects):
 
 ```
 $ lt server module <ModuleName>

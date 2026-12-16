@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createBetterAuthInstance } from '@lenne.tech/nest-server';
+import { createBetterAuthInstance, type IBetterAuthSocialProvider } from '@lenne.tech/nest-server';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -23,13 +23,26 @@ import { describe, expect, it } from 'vitest';
  * network call; what matters is WHICH answer comes back.
  */
 
+/** A find() cursor of the stand-in below: every step returns it, and it yields nothing. */
+type FakeCursor = {
+  limit: () => FakeCursor;
+  skip: () => FakeCursor;
+  sort: () => FakeCursor;
+  toArray: () => Promise<unknown[]>;
+};
+
 /** Minimal MongoDB `Db` stand-in: lookups find nothing, writes succeed. */
-const fakeDb: any = {
+const fakeDb = {
   collection: () => ({
     aggregate: () => ({ toArray: async () => [] }),
     createIndex: async () => undefined,
     find: () => {
-      const cursor: any = { limit: () => cursor, skip: () => cursor, sort: () => cursor, toArray: async () => [] };
+      const cursor: FakeCursor = {
+        limit: () => cursor,
+        skip: () => cursor,
+        sort: () => cursor,
+        toArray: async () => [],
+      };
       return cursor;
     },
     findOne: async () => null,
@@ -50,22 +63,22 @@ const EXAMPLE = {
 };
 
 /** The code Better-Auth answers a sign-in with a submitted Microsoft ID token with. */
-async function idTokenSignInCode(microsoft: Record<string, unknown>): Promise<string | undefined> {
+async function idTokenSignInCode(microsoft: IBetterAuthSocialProvider): Promise<string | undefined> {
   const result = createBetterAuthInstance({
     config: {
       enabled: true,
       secret: 'a-very-long-secret-that-is-at-least-32-characters-long-for-testing',
       socialProviders: { microsoft },
-    } as any,
+    },
     db: fakeDb,
-  } as any);
+  });
   expect(result).not.toBeNull();
   try {
     await result!.instance.api.signInSocial({
       body: { idToken: { token: 'replayed-id-token' }, provider: 'microsoft' },
     });
-  } catch (error: any) {
-    return error?.body?.code;
+  } catch (error: unknown) {
+    return (error as { body?: { code?: string } })?.body?.code;
   }
   return undefined;
 }

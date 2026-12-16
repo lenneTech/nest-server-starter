@@ -194,7 +194,11 @@ var, so only the constant puts its deployed cases on PostgreSQL. A change ships 
 ## Tooling
 
 - **Formatter:** oxfmt (`pnpm run format`)
-- **Linter:** oxlint (`pnpm run lint`)
+- **Linter:** oxlint (`pnpm run lint`), with `--deny-warnings`: every warning fails `lint` and `check`, among them an
+  explicit `any`, a `@ts-expect-error` without a description of at least ten characters, `@ts-ignore` / `@ts-nocheck`,
+  and `console.*` in `src/server/` (use Nest's `Logger`). The vendored core in `src/core/` is exempt from the first two
+  (`.oxlintrc.json`). `lt server module` / `object` / `addProp` run `lint:fix` after generating and stop on a finding:
+  use lt CLI >= 1.62.1, whose templates lint clean under these rules.
 - **Tests:** vitest (`pnpm run test:e2e`)
 - **Build:** tsc (`pnpm run build`)
 

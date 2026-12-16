@@ -89,7 +89,7 @@ describe('Common (e2e)', () => {
    */
   it('health check', async () => {
     if (envConfig.healthCheck?.enabled) {
-      const res: any = await testHelper.rest('/health-check');
+      const res: { status: string } = await testHelper.rest('/health-check');
       expect(res.status).toBe('ok');
     }
   });
@@ -98,7 +98,7 @@ describe('Common (e2e)', () => {
    * Get index
    */
   it('get index', async () => {
-    const res: any = await testHelper.rest('');
+    const res: string = await testHelper.rest('');
     expect(res.includes(`Welcome to ${metaData.name}`)).toBe(true);
     expect(res.includes(`${envConfig.env} environment`)).toBe(true);
     expect(res.includes(`version ${metaData.version}`)).toBe(true);
@@ -120,7 +120,7 @@ describe('Common (e2e)', () => {
   it('Try IAM sign in without credentials', async () => {
     try {
       await testHelper.rest('/iam/sign-in/email', { method: 'POST', payload: {}, statusCode: 400 });
-    } catch (error: any) {
+    } catch (error: unknown) {
       // IAM returns 400 for missing/invalid input
       expect(error).toBeDefined();
     }
@@ -136,7 +136,7 @@ describe('Common (e2e)', () => {
         payload: { email: 'invalid@test.com', password: hashPassword('wrongpassword') },
         statusCode: 401,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       // IAM returns 401 for invalid credentials
       expect(error).toBeDefined();
     }
@@ -244,7 +244,9 @@ describe('Common (e2e)', () => {
    * Get config with token
    */
   it('get config with admin rights', async () => {
-    const res: any = await testHelper.rest('/config', { cookies: gAdminSessionToken });
+    const res: { betterAuth: { secret?: string }; env: string } = await testHelper.rest('/config', {
+      cookies: gAdminSessionToken,
+    });
     expect(res.env).toEqual(envConfig.env);
     // Masked by nest-server's configEndpointResponse(), even for an administrator
     const betterAuthSecret = (envConfig.betterAuth as { secret?: string }).secret;
@@ -261,7 +263,7 @@ describe('Common (e2e)', () => {
    * Get German error translations
    */
   it('get error translations in German', async () => {
-    const res: any = await testHelper.rest('/i18n/errors/de');
+    const res: { errors: Record<string, string> } = await testHelper.rest('/i18n/errors/de');
 
     // Should return errors object
     expect(res).toHaveProperty('errors');
@@ -286,7 +288,7 @@ describe('Common (e2e)', () => {
    * Get English error translations
    */
   it('get error translations in English', async () => {
-    const res: any = await testHelper.rest('/i18n/errors/en');
+    const res: { errors: Record<string, string> } = await testHelper.rest('/i18n/errors/en');
 
     // Should return errors object
     expect(res).toHaveProperty('errors');

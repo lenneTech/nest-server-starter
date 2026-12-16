@@ -22,7 +22,7 @@ import { GridFsMulterConfigService } from './multer-config.service.js';
     // #region rest
     MulterModule.registerAsync({
       useClass: GridFsMulterConfigService,
-    } as any),
+    }),
     // #endregion rest
   ],
   providers: [

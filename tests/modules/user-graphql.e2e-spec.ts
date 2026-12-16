@@ -13,8 +13,15 @@ import { PubSub } from 'graphql-subscriptions';
 import { Server } from 'http';
 
 import envConfig from '../../src/config.env.js';
+import type { User } from '../../src/server/modules/user/user.model.js';
 import { imports, ServerModule } from '../../src/server/server.module.js';
 import { openTestDb, type TestDb } from '../test-db.js';
+
+/** A GraphQL answer that carries errors, as TestHelper.graphQl() returns it */
+type GraphQlErrorResponse = {
+  data?: unknown;
+  errors: { extensions: { code?: string; originalError?: { statusCode?: number } }; message: string }[];
+};
 
 /**
  * Helper to hash password with SHA256 if enabled in config
@@ -192,7 +199,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Non-admin users get ACCESS_DENIED error.
    */
   it('findUsers without rights', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: GraphQlErrorResponse = await testHelper.graphQl(
       {
         fields: ['id', 'email'],
         name: 'findUsers',
@@ -210,7 +217,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Update user
    */
   it('updateUser', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User = await testHelper.graphQl(
       {
         arguments: {
           id: gId,
@@ -234,7 +241,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Update roles as non admin
    */
   it('user updates own role failed', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: GraphQlErrorResponse = await testHelper.graphQl(
       {
         arguments: {
           id: gId,
@@ -261,7 +268,7 @@ describe('User Module GraphQL (e2e)', () => {
    */
   it('getUser', async () => {
     await db.updateUser({ id: gId }, { roles: ['admin'] });
-    const res: any = await testHelper.graphQl(
+    const res: User = await testHelper.graphQl(
       {
         arguments: {
           id: gId,
@@ -282,7 +289,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Find users
    */
   it('findUsers', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User[] = await testHelper.graphQl(
       {
         fields: ['id', 'email'],
         name: 'findUsers',
@@ -296,7 +303,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Find user via ID
    */
   it('findUserViaId', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User[] = await testHelper.graphQl(
       {
         arguments: { filter: { singleFilter: { field: 'id', operator: ComparisonOperatorEnum.EQ, value: gId } } },
         fields: ['id', 'email'],
@@ -313,7 +320,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Find sample user
    */
   it('findSampleUser', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User[] = await testHelper.graphQl(
       {
         arguments: { samples: 1 },
         fields: ['id', 'email'],
@@ -328,7 +335,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Update roles as admin
    */
   it('user updates roles as admin', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User = await testHelper.graphQl(
       {
         arguments: {
           id: gId,
@@ -353,7 +360,7 @@ describe('User Module GraphQL (e2e)', () => {
    * Delete user
    */
   it('deleteUser', async () => {
-    const res: any = await testHelper.graphQl(
+    const res: User = await testHelper.graphQl(
       {
         arguments: {
           id: gId,
