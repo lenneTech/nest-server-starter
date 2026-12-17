@@ -202,9 +202,17 @@ docker build --build-arg API_DIR=projects/api -t api .
 
 ### What it does
 
-1. **Stage 1 (deps):** Installs dependencies with pnpm, rebuilds bcrypt native addon
-2. **Stage 2 (build):** Compiles TypeScript, removes devDependencies
-3. **Stage 3 (runner):** Minimal Alpine image, non-root user, runs migrations on startup
+1. **deps** (build platform): installs the dependencies with pnpm once, compiles nothing
+2. **builder** (build platform): compiles TypeScript
+3. **prod-deps** (build platform, next to the build): installs the production dependencies for the target
+   platform (`--os=linux --cpu=<amd64|arm64> --libc=musl`); bcrypt comes from its prebuilt binary
+4. **runner** (target platform): minimal Alpine image, non-root user, checks that bcrypt loads, runs migrations on
+   startup
+
+Only the runner runs on the target platform, so a multi-arch build, or `docker build --platform linux/amd64` on an
+Apple Silicon Mac, emulates nothing but that stage. The build needs BuildKit (the default builder of Docker Engine 23+,
+`docker buildx` and Compose v2) and targets amd64 and arm64. A native module you add to the production dependencies
+needs prebuilt binaries for linux-x64 and linux-arm64 (musl); nothing is compiled in the image.
 
 ### Build identity
 

@@ -3,7 +3,7 @@
  *
  * Node >= 25 no longer ships corepack, so the Dockerfile must NOT rely on
  * `corepack enable`. Instead every pnpm-running stage provisions the exact pinned
- * version itself via the derive-line:
+ * version via the derive-line, itself or in the stage it starts from:
  *
  *   npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
  *
@@ -21,8 +21,9 @@
  *   1. the pin is exact (x.y.z + sha512 hash — no range, corepack-compatible),
  *   2. engines.pnpm tracks the pin's major (soft gate, never a hard exact pin)
  *      — checked on the local AND the governing manifest,
- *   3. the Dockerfile uses the derive-line in every pnpm-running stage and
- *      contains no `corepack enable`,
+ *   3. every pnpm-running stage of the Dockerfile has the derive-line, itself or
+ *      through the stage it starts from (`FROM deps AS builder`), the runner
+ *      stage runs no pnpm, and the file contains no `corepack enable`,
  *   4. FUNCTIONAL proof (CI / PIN_PROVISION_TEST only — needs network + ~10MB):
  *      the derive expression yields `pnpm@<pinned>` and `npm install -g` into a
  *      fresh prefix delivers exactly that pnpm version.
@@ -33,6 +34,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+
+import { parseDockerStages, runsPnpm, stageLineage } from './support/dockerfile-stages.js';
 
 const ROOT = process.cwd();
 
@@ -73,6 +76,8 @@ const PIN_PATTERN = /^pnpm@(\d+)\.\d+\.\d+\+sha512\.[A-Za-z0-9]+$/;
 /** The node -p expression the Dockerfile derive-line uses (strips the +sha512 suffix). */
 const DERIVE_EXPRESSION = "require('./package.json').packageManager.split('+')[0]";
 
+const stages = parseDockerStages(dockerfile);
+
 describe('pnpm pin (packageManager as single source of truth)', () => {
   it('pins an exact pnpm version with sha512 hash in the governing package.json#packageManager', () => {
     expect(governingPkg.packageManager).toMatch(PIN_PATTERN);
@@ -88,11 +93,23 @@ describe('pnpm pin (packageManager as single source of truth)', () => {
 
   it('Dockerfile provisions pnpm via the derive-line in every pnpm-running stage', () => {
     const deriveLines = dockerfile.split('\n').filter((line) => line.includes(DERIVE_EXPRESSION));
-    // Stage 1 (deps) and stage 2 (builder) run pnpm; the runner stage does not.
-    expect(deriveLines).toHaveLength(2);
+    expect(deriveLines.length).toBeGreaterThan(0);
     for (const line of deriveLines) {
       expect(line).toContain('npm install -g');
     }
+
+    // deps provisions pnpm and installs; builder and prod-deps start FROM deps. A stage that
+    // ran pnpm without the derive-line in its own body or in a stage it starts from would pick
+    // up whatever pnpm the base image happens to carry, or none.
+    const pnpmStages = stages.filter(runsPnpm);
+    expect(pnpmStages.length).toBeGreaterThan(0);
+    for (const stage of pnpmStages) {
+      const provisioned = stageLineage(stages, stage).some((s) => s.body.includes(DERIVE_EXPRESSION));
+      expect(provisioned, `stage "${stage.name}" runs pnpm without the derive-line`).toBe(true);
+    }
+
+    // The runner stage starts the API with node and carries no package manager.
+    expect(runsPnpm(stages[stages.length - 1])).toBe(false);
   });
 
   it('Dockerfile does not depend on corepack (removed from Node >= 25)', () => {
