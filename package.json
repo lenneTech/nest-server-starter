@@ -1,6 +1,6 @@
 {
   "name": "@lenne.tech/nest-server-starter",
-  "version": "12.19.1",
+  "version": "12.19.2",
   "description": "Starter for lenne.Tech Nest Server, on MongoDB (default) or PostgreSQL",
   "keywords": [
     "starter",
@@ -110,7 +110,7 @@
   "dependencies": {
     "@better-auth/core": "1.7.29",
     "@better-auth/passkey": "1.7.29",
-    "@lenne.tech/nest-server": "12.19.1",
+    "@lenne.tech/nest-server": "12.19.2",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/graphql": "14.2.2",
@@ -126,7 +126,7 @@
     "dotenv": "18.0.10",
     "graphql-subscriptions": "3.1.0",
     "mongodb": "7.9.1",
-    "mongoose": "9.13.5",
+    "mongoose": "9.13.6",
     "multer": "2.5.0",
     "pg": "8.23.1",
     "typeorm": "1.1.4"
@@ -137,7 +137,7 @@
     "@nestjs/schematics": "12.0.17",
     "@nestjs/testing": "12.6.3",
     "@swc/cli": "0.8.2",
-    "@swc/core": "1.16.30",
+    "@swc/core": "1.16.31",
     "@types/compression": "1.8.1",
     "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
@@ -156,7 +156,7 @@
     "tus-js-client": "4.3.1",
     "typescript": "6.0.3",
     "unplugin-swc": "2.0.0",
-    "vite": "8.4.3",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   },
   "engines": {
