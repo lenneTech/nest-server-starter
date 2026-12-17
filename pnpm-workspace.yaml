@@ -540,7 +540,9 @@ overrides:
   # nest-server declares (8.23.2): pnpm matches the key against the requested version, and a lower target puts a
   # second, older copy next to the declared one. `pnpm why ws` lists a single ws@8.23.2. Remove once
   # @nestjs/graphql pins ws >= 8.23.2.
-  'ws@>=8.0.0 <8.23.2': 8.23.2
+  # 2026-12-17 (nest-server 12.19.3, migration guide 12.19.2 -> 12.19.3 §7): raised 8.23.2 -> 8.23.3, key with
+  # it. nest-server now declares ws 8.23.3, so the old target would put a second copy next to it.
+  'ws@>=8.0.0 <8.23.3': 8.23.3
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
   #   <=3.1.1  path traversal via percent-encoded dot segments (GHSA-q3j6-qgpj-74h6)
