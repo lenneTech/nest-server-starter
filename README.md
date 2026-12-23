@@ -382,10 +382,11 @@ version. Check the stage's variables against `.env.example` before you deploy, a
 application afterwards.
 
 ## Documentation
-The API and developer documentation can automatically be generated.
+The GraphQL API documentation (SpectaQL) can be generated automatically; the REST API documents itself
+under `/swagger` (see "API documentation (Swagger)" above).
 
 ```bash
-# generate and serve documentation
+# generate the GraphQL documentation and open it in the browser
 $ pnpm run docs
 ```
 
