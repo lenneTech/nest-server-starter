@@ -578,6 +578,9 @@ function deployedConfig(
       // `source.method` — the context problem above is the part you cannot branch around. If you
       // need the hook, provision the first admin through a request-scoped IAM route instead.
       // See nest-server migration-guides/11.36.x-to-11.37.0.md §7.
+      //
+      // Sign-in codes by e-mail next to the authenticator app (nest-server 12.20.1+), off unless configured:
+      // `otp: true` here, or NSC__BETTER_AUTH__TWO_FACTOR__OTP__ENABLED=true (.env.example).
       twoFactor: { appName: process.env.TWO_FACTOR_APP_NAME || brand },
     },
     bodyParser: PROJECT_BODY_PARSER,

@@ -548,6 +548,8 @@ overrides:
   # `perMessageDeflate`), both `>= 8.0.0 < 8.23.4`, patched 8.23.4 (published 2026-12-18 17:26 UTC); repository
   # advisories only on 2026-12-23, so `pnpm audit` does not report them. Reachable before authentication through the
   # WebSocket upgrade. @nestjs/graphql 14.2.2 still exact-pins 8.23.0.
+  # 2026-12-23 (nest-server 12.20.1): unchanged. @nestjs/graphql 14.3.0 exact-pins ws 8.23.1, which both advisories
+  # cover; a fresh resolve without the entry brings that copy back.
   'ws@>=8.0.0 <8.23.4': 8.23.4
 
   # Security: fast-uri — FOUR advisories, all covered by 3.1.4:
@@ -739,6 +741,8 @@ overrides:
   # 2026-12-23) covers 11.0.13. 11.0.21 (published 2026-12-21 19:19 UTC) is the newest 11.0.x past the release-age gate;
   # 11.0.22 (2026-12-22 20:45 UTC) is still inside it. Same reach as above: matcher options an attacker controls, which
   # nothing here passes. @nestjs/cli 12.0.15 still exact-pins 11.0.9.
+  # 2026-12-23 (nest-server 12.20.1): unchanged. @nestjs/cli 12.1.0 exact-pins 11.0.10, which GHSA-2mvf-44v5-7m6v,
+  # GHSA-49wm-jrhm-7jr8 and GHSA-x3pc-7mcg-p4r2 cover; a fresh resolve without the entry brings that copy back.
   'minimatch@>=11.0.0 <11.0.21': 11.0.21
 
   # REMOVED 2026-12-23 (nest-server 12.20.0): 'i18next@>=26.0.0 <26.7.2': 26.7.2 (added 2026-11-19 for
@@ -1048,6 +1052,7 @@ overrides:
   # GHSA-j5fj-rhc3-x72w (medium): cache-key collisions in `gql`. Patched in 2.13.0, the only fixed 2.x release.
   # @nestjs/graphql 14.2.2 exact-pins graphql-tag 2.12.7. Remove once @nestjs/graphql pins graphql-tag >= 2.13.0.
   # Added 2026-12-11 with nest-server 12.16.0 (migration guide 12.15.x -> 12.16.x, "Dependencies").
+  # 2026-12-23 (nest-server 12.20.1): unchanged, @nestjs/graphql 14.3.0 still exact-pins 2.12.7.
   'graphql-tag@>=2.0.0 <2.13.0': 2.13.0
 
 
