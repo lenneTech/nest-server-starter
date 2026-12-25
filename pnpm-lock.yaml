@@ -44,8 +44,8 @@ importers:
         specifier: 1.7.31
         version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 12.22.1
-        version: 12.22.1(d436929174c531448acf49323f4d8b30)
+        specifier: 12.22.2
+        version: 12.22.2(d436929174c531448acf49323f4d8b30)
       '@nestjs/common':
         specifier: 12.7.6
         version: 12.7.6(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -612,8 +612,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@12.22.1':
-    resolution: {integrity: sha512-n2QkvoR1O4aUy+G/vn9+ZoU0ZNUGL5OVxweE1rcMsqXHpJ/TljLzS+uwSeBnWla2CnSpoB1j06nBp9L/eQnFkA==}
+  '@lenne.tech/nest-server@12.22.2':
+    resolution: {integrity: sha512-Sfsx06x9M84XzPHjStNmbSijaQz42Td/zXvhF1Wf63F8/iDLtwgyGr+/Q0MpppYxmiEyoUgZhRXgyI3TDM/BXQ==}
     engines: {node: ^22.24.0 || ^24.24.0 || >=26.15.0, pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -4719,7 +4719,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@12.22.1(d436929174c531448acf49323f4d8b30)':
+  '@lenne.tech/nest-server@12.22.2(d436929174c531448acf49323f4d8b30)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.15.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.15.0)(supports-color@5.5.0))(express@5.3.0(supports-color@5.5.0))
