@@ -272,7 +272,9 @@ overrides:
   # 1.20.0, the newest 1.x). Key and target raised together, mirroring nest-server 11.41.4.
   # 2026-12-07 (nest-server 11.46.13): raised 1.20.0 -> 1.22.0, key with it, mirroring nest-server 11.46.13. The same
   # hold-back again: a fresh resolve without the entry lands on 1.22.0 (published 2026-12-02); no new advisory.
-  'axios@<1.22.0': 1.22.0
+  # 2026-12-25 (nest-server 11.49.2): raised 1.22.0 -> 1.23.0, key with it, as on the starter's main line. Hold-back, no
+  # new advisory: a fresh resolve without the entry lands on 1.23.0 (past the release-age gate).
+  'axios@<1.23.0': 1.23.0
 
   # Security: 3x Hono, all moderate, all patched >=4.12.27 — GHSA-xgm2-5f3f-mvvc
   # (API-Gateway adapter), GHSA-hvrm-45r6-mjfj (jsx request-context bleed),
@@ -450,7 +452,9 @@ overrides:
   # `^6 || ^7 || ^8` intersected `<8.4.2`, so the entry pinned the tree on 8.4.2 while a fresh resolve without it lands
   # on 8.4.5 (published 2026-12-21 08:26 UTC, past the release-age gate; rolldown ~1.5.1, postcss ^8.5.35), the newest
   # 8.x and nest-server 11.49.0's own vite devDependency.
-  'vite@<8.4.5': 8.4.5
+  # 2026-12-25 (nest-server 11.49.2): raised 8.4.5 -> 8.4.6, key with it. Hold-back, no advisory: 8.4.6 is the newest 8.x
+  # past the release-age gate and nest-server 11.49.2's own vite devDependency.
+  'vite@<8.4.6': 8.4.6
 
   # REMOVED 2026-12-23 (nest-server 11.49.0): 'uuid@<14.0.3': 14.0.3 (GHSA-w5hq-g745-h8pq floor since 2026-08-22, from
   # 2026-09-02 also the uuid peer of vis-network / vis-data). Every uuid path ran through @compodoc/compodoc (its exact
@@ -716,7 +720,11 @@ overrides:
   # with it. GHSA-x3pc-7mcg-p4r2 (medium, `>= 11.0.8 < 11.0.14`, patched 11.0.14: the cache weight ignores the row
   # expansion of `optimizationLevel: 2`; a repository advisory) covers 11.0.13. 11.0.21 (published 2026-12-21 19:19 UTC)
   # is the newest 11.0.x past the release-age gate; 11.0.22 (2026-12-22 20:45 UTC) is still inside it.
-  'minimatch@>=11.0.0 <11.0.21': 11.0.21
+  # 2026-12-25 (nest-server 11.49.2): raised 11.0.21 -> 11.0.22, key with it, as on the starter's main line. Hold-back.
+  # GHSA-69rp-mmxg-f33g (medium, `>= 11.0.0 <= 11.0.22`, a repository advisory published
+  # 2026-12-25 00:36 UTC: the cache keeps too much memory) is fixed in 11.0.23, which is still inside the release-age
+  # gate: raise key and target to it after 2026-12-26 00:36 UTC.
+  'minimatch@>=11.0.0 <11.0.22': 11.0.22
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency
@@ -1131,11 +1139,15 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
-  # 2026-12-25 (nest-server 11.49.1, security fix): GHSA-73q6-56q7-5877 (high), @tus/server <= 2.4.7: a signed-in client
-  # stops the event loop through the filetype metadata of a resumable upload. nest-server pins the fixed 2.4.8, which
-  # asks for @tus/utils ^0.7.4. Remove both entries once they clear the release-age gate (2026-12-25 14:02 UTC).
-  - '@tus/server@2.4.8'
-  - '@tus/utils@0.7.4'
+  # 2026-12-25 (nest-server 11.49.2, security fix): GHSA-f992-pxwm-gwc9 (high), @tus/server <= 2.4.8: a request waiting
+  # for a locked upload polls without pause and fills the memory of the server. nest-server pins the fixed 2.4.9 and
+  # file-store 2.1.4, both ask for @tus/utils ^0.7.5. Remove all three entries once they clear the release-age gate
+  # (2026-12-26 08:54 UTC).
+  - '@tus/file-store@2.1.4'
+  - '@tus/server@2.4.9'
+  - '@tus/utils@0.7.5'
+  # 2026-12-25: removed '@tus/server@2.4.8' and '@tus/utils@0.7.4' (added the same day with nest-server 11.49.1, security
+  # fix): 2.4.9 and 0.7.5 replace them, so neither version is installed any more.
   # 2026-12-23: removed 'nodemailer@10.6.7' (added 2026-12-14 with nest-server 11.48.2, security fix): the version
   # cleared the release-age gate on 2026-12-14 17:30 UTC, so the entry was inert. nest-server 11.49.0 pins 10.6.11,
   # which cleared the gate on 2026-12-23 11:00 UTC before it was installed here, so it needs no entry either.
