@@ -50,8 +50,8 @@ importers:
         specifier: 1.7.16
         version: 1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 11.49.0
-        version: 11.49.0(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/passkey@1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))(nanostores@1.5.5))(@types/express@5.0.6)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(debug@4.4.3(supports-color@5.5.0))(ioredis@5.11.1(supports-color@5.5.0))(supports-color@5.5.0)(zod@4.6.7)
+        specifier: 11.49.1
+        version: 11.49.1(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/passkey@1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))(nanostores@1.5.5))(@types/express@5.0.6)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(debug@4.4.3(supports-color@5.5.0))(ioredis@5.11.1(supports-color@5.5.0))(supports-color@5.5.0)(zod@4.6.7)
       '@nestjs/common':
         specifier: 11.2.14
         version: 11.2.14(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -664,8 +664,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@11.49.0':
-    resolution: {integrity: sha512-A49yNd6BNO5rpZkr2vo/oQMyJzEN4hyAnmzwbt7kRnWxUZre93D1HwcXHs6LgZ5qemqYA0+g+18XUdWJ1ZgEvg==}
+  '@lenne.tech/nest-server@11.49.1':
+    resolution: {integrity: sha512-F9YADKlhFVNqybx6RLqJrpjQGLNNLts3ejDDk00h0S9Qj8L6Fu49Tzoiu4aZ36I7GcbxpVkvG9udJgxoZTmLJA==}
     engines: {node: '>= 22.15', pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -1680,12 +1680,12 @@ packages:
     resolution: {integrity: sha512-YW5pgKJJkqpxgpnrDz+4IyOQdet19SOR6cmDYro6zCmMmToZl7GUESsIntsWR8TcCudBkvPlubakUFs56IV82Q==}
     engines: {node: '>=20.19.0'}
 
-  '@tus/server@2.4.7':
-    resolution: {integrity: sha512-vEBfRWazXQTsYrxqHw+1ihDHzruOpUFppLk+y7D5fov6+mA1hwSEGr2Q99+/6DADs7+Vz9t8WXyKILlL5+x5Sw==}
+  '@tus/server@2.4.8':
+    resolution: {integrity: sha512-qAGqo6X6gNch0VlxKuguSXa9dbeWeyri9m491Vg45nQop/iJ7P5XMV7YCElwzbrhKb6uvGlXt+trErsRaiuXbg==}
     engines: {node: '>=20.19.0'}
 
-  '@tus/utils@0.7.3':
-    resolution: {integrity: sha512-rVOHNOVkNJLl+FQwzZZK1zOFfwaYuzDYjWKvApcRZQ2eA6k3mgRnyyStpCW1gH/U+jrDTSc9M6dkejiyGwpKBg==}
+  '@tus/utils@0.7.4':
+    resolution: {integrity: sha512-XbHJA3s56rIwauU7h6znq5yMTIMHU9YKma8WAbpfHd7xqiY0x9HWR9CjfaywZuSZra5sISomSIU0APC0jEEIhQ==}
     engines: {node: '>=20.19.0'}
 
   '@types/body-parser@2.2.0':
@@ -5060,7 +5060,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@11.49.0(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/passkey@1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))(nanostores@1.5.5))(@types/express@5.0.6)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(debug@4.4.3(supports-color@5.5.0))(ioredis@5.11.1(supports-color@5.5.0))(supports-color@5.5.0)(zod@4.6.7)':
+  '@lenne.tech/nest-server@11.49.1(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/passkey@1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))(nanostores@1.5.5))(@types/express@5.0.6)(better-auth@1.7.16(mongodb@7.9.1)(vitest@4.1.12))(debug@4.4.3(supports-color@5.5.0))(ioredis@5.11.1(supports-color@5.5.0))(supports-color@5.5.0)(zod@4.6.7)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.15.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.15.0)(supports-color@5.5.0))(express@5.2.1(supports-color@5.5.0))
@@ -5080,7 +5080,7 @@ snapshots:
       '@nestjs/swagger': 11.4.8(@nestjs/common@11.2.14(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@11.2.14)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)
       '@nestjs/terminus': 11.1.1(@nestjs/common@11.2.14(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@11.2.14)(@nestjs/mongoose@11.0.4(@nestjs/common@11.2.14(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@11.2.14)(mongoose@9.13.6)(rxjs@7.8.2))(mongoose@9.13.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@tus/file-store': 2.1.2(supports-color@5.5.0)
-      '@tus/server': 2.4.7(supports-color@5.5.0)
+      '@tus/server': 2.4.8(supports-color@5.5.0)
       '@types/supertest': 7.2.1
       bcrypt: 6.0.0
       better-auth: 1.7.16(mongodb@7.9.1)(vitest@4.1.12)
@@ -5916,7 +5916,7 @@ snapshots:
 
   '@tus/file-store@2.1.2(supports-color@5.5.0)':
     dependencies:
-      '@tus/utils': 0.7.3
+      '@tus/utils': 0.7.4
       debug: 4.4.3(supports-color@5.5.0)
     optionalDependencies:
       '@redis/client': 5.12.5
@@ -5925,9 +5925,9 @@ snapshots:
       - '@opentelemetry/api'
       - supports-color
 
-  '@tus/server@2.4.7(supports-color@5.5.0)':
+  '@tus/server@2.4.8(supports-color@5.5.0)':
     dependencies:
-      '@tus/utils': 0.7.3
+      '@tus/utils': 0.7.4
       debug: 4.4.3(supports-color@5.5.0)
       lodash.throttle: 4.1.1
       srvx: 0.11.22
@@ -5939,7 +5939,7 @@ snapshots:
       - '@opentelemetry/api'
       - supports-color
 
-  '@tus/utils@0.7.3': {}
+  '@tus/utils@0.7.4': {}
 
   '@types/body-parser@2.2.0':
     dependencies:

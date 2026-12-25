@@ -1131,6 +1131,11 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
+  # 2026-12-25 (nest-server 11.49.1, security fix): GHSA-73q6-56q7-5877 (high), @tus/server <= 2.4.7: a signed-in client
+  # stops the event loop through the filetype metadata of a resumable upload. nest-server pins the fixed 2.4.8, which
+  # asks for @tus/utils ^0.7.4. Remove both entries once they clear the release-age gate (2026-12-25 14:02 UTC).
+  - '@tus/server@2.4.8'
+  - '@tus/utils@0.7.4'
   # 2026-12-23: removed 'nodemailer@10.6.7' (added 2026-12-14 with nest-server 11.48.2, security fix): the version
   # cleared the release-age gate on 2026-12-14 17:30 UTC, so the entry was inert. nest-server 11.49.0 pins 10.6.11,
   # which cleared the gate on 2026-12-23 11:00 UTC before it was installed here, so it needs no entry either.
