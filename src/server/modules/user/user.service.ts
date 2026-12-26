@@ -3,6 +3,7 @@ import {
   CoreBetterAuthUserMapper,
   CoreModelConstructor,
   CoreUserService,
+  describeSendError,
   EmailService,
   ServiceOptions,
 } from '@lenne.tech/nest-server';
@@ -117,7 +118,7 @@ export class UserService extends CoreUserService<User, UserInput, UserCreateInpu
         },
       })
       .catch((error: unknown) => {
-        this.userServiceLogger.error(`Password reset mail could not be sent: ${String(error)}`);
+        this.userServiceLogger.error(`Password reset mail could not be sent: ${describeSendError(error)}`);
       });
 
     return created.user;
