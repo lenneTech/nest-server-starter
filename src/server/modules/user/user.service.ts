@@ -3,6 +3,7 @@ import {
   CoreBetterAuthUserMapper,
   type CoreModelConstructor,
   CoreUserService,
+  describeSendError,
   EmailService,
   InjectModel,
   ServiceOptions,
@@ -119,7 +120,7 @@ export class UserService extends CoreUserService<User, UserInput, UserCreateInpu
         },
       })
       .catch((error: unknown) => {
-        this.userServiceLogger.error(`Password reset mail could not be sent: ${String(error)}`);
+        this.userServiceLogger.error(`Password reset mail could not be sent: ${describeSendError(error)}`);
       });
 
     return created.user;

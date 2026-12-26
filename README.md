@@ -318,6 +318,9 @@ See `.env.example` for the complete catalog of required and optional env vars.
 `production` refuse to start while a required `NSC__*` var is missing and name every missing one,
 on MongoDB and on PostgreSQL; `local`, `e2e` and `ci` start without any of them.
 
+`tests/startup-log-secrets.e2e-spec.ts` starts the application with invented credentials and fails when one of them
+appears in its output. Credentials you add to `config.env.ts` or `.env.example` are covered without a change to the test.
+
 ### API documentation (Swagger)
 
 Since nest-server 12.7.0, `setupSwagger()` in `src/main.ts` serves `/swagger` and `/api-docs-json`

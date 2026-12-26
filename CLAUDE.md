@@ -278,6 +278,12 @@ when all three are taken does it fail, with `could not bind a port in 3 attempts
 The fail-fast contract of the deployed envs (and that local envs need no `.env`) is a unit test in
 `src/config.env.spec.ts`, so every `pnpm test` / `pnpm run check` verifies it.
 
+`tests/startup-log-secrets.e2e-spec.ts` starts the application as `production` with invented credentials and fails when
+one of them appears in stdout or stderr. It reads the credentials from the resolved configuration (whatever
+`redactSecrets()` and `security.secretFields` mask), so a new one needs no change there: list its env var in
+`REQUIRED_DEPLOYED_ENV_VARS` or `.env.example`, and a name the masker does not know in `security.secretFields`. Never log
+`envConfig` or `ConfigService.config`; log `redactSecrets(value)`.
+
 MongoDB must be running locally on default port (27017).
 
 ## Local Development (Parallel Projects)
