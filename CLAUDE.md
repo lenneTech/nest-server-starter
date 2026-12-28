@@ -55,6 +55,7 @@ tests/
     ├── user-rest.e2e-spec.ts     # User REST CRUD
     ├── file-graphql.e2e-spec.ts  # File GraphQL operations
     ├── file-rest.e2e-spec.ts     # File REST operations
+    ├── image-variants.e2e-spec.ts # Stored images as WebP in the requested width (`?w=`)
     └── tus.e2e-spec.ts           # TUS upload tests
 ```
 
@@ -132,7 +133,7 @@ docker build --build-arg API_DIR=projects/api -t api .
 ```
 
 **Key files:**
-- `Dockerfile` — four stages (deps → build and production dependencies side by side → runner), Node 24 Alpine pinned by digest, non-root user, `HEALTHCHECK` on `/health-check`. It cross-builds and needs BuildKit: deps, build and production dependencies run on the build platform (`FROM --platform=$BUILDPLATFORM`), only the runner runs on the target. The production dependencies are installed for the target from the store deps filled (`--os=linux --cpu=<target> --libc=musl`, amd64 and arm64), bcrypt comes from its prebuilt binary (no python3/make/g++, no `pnpm rebuild`), and the runner fails the build when bcrypt does not load. So `docker build --platform linux/amd64` on an Apple Silicon Mac, or a multi-arch build, emulates only the runner. A new production dependency with a native module needs prebuilt binaries for linux-x64 and linux-arm64 (musl); `tests/unit/dockerfile-cross-build.spec.ts` pins the stage contract
+- `Dockerfile` — four stages (deps → build and production dependencies side by side → runner), Node 24 Alpine pinned by digest, non-root user, `HEALTHCHECK` on `/health-check`. It cross-builds and needs BuildKit: deps, build and production dependencies run on the build platform (`FROM --platform=$BUILDPLATFORM`), only the runner runs on the target. The production dependencies are installed for the target from the store deps filled (`--os=linux --cpu=<target> --libc=musl`, amd64 and arm64), bcrypt comes from its prebuilt binary (no python3/make/g++, no `pnpm rebuild`), and the runner fails the build when bcrypt does not load or sharp does not convert an image. So `docker build --platform linux/amd64` on an Apple Silicon Mac, or a multi-arch build, emulates only the runner. A new production dependency with a native module needs prebuilt binaries for linux-x64 and linux-arm64 (musl); `tests/unit/dockerfile-cross-build.spec.ts` pins the stage contract
 - `docker-entrypoint.sh` — Runs database migrations before server start via `migrate up`. A migration that **ran and failed** aborts the start by default; `MIGRATIONS_ALLOW_FAILURE=true` (long form `MIGRATE_FAILURE_POLICY=warn`) starts anyway, per deploy. The same policy covers an image that bundles migrations but holds no migrate CLI (npm bin, `dist/bin/migrate.js` from `copy:bin`, or in vendor mode the compiled core CLI, which the entrypoint loads like `bin/migrate.js` because an ES-module CLI started as `node <file>` exits 0 without migrating). No bundled migrations never block the start, and neither does a recorded migration whose file was pruned (the migrate CLI only warns unless `NSC__MIGRATE__STRICT=true`)
 - `.dockerignore` — Keeps build context lean
 
@@ -576,6 +577,15 @@ devices" screen revokes a session with `POST /iam/revoke-session` and `{ session
 works for a client that holds one. Better-Auth's `authClient.revokeSession({ token })` types only the token, so send
 that request yourself. Tests read the session token from the Set-Cookie header (`TestHelper.extractSessionToken`),
 never from a response body.
+
+### Images in the size a page shows them (nest-server 12.24.1+)
+
+`file.imageVariants` is on (`PROJECT_FILE` in `src/config.env.ts`, package `sharp`): `GET /files/id/:id?w=640` and
+`GET /files/:filename?w=640` answer with a WebP at most that wide (160, 320, 640, 960, 1280, 1920; another width is a
+400), after the same role and `checkRights()` decision as without `w`. Never deliver an original into a page: use `?w=`
+in `src` / `srcset`, and offer the dimensions as an output field of type `CoreImageSize`
+(`fileService.getImageSizeInTime(id, serviceOptions)`), so the page reserves the space. A download route of your own
+calls `fileService.getImageVariant(id, width, serviceOptions)`. Do not build a second conversion with `sharp`.
 
 ### Route roles (nest-server 12.17.0+)
 

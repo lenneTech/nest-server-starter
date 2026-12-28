@@ -758,7 +758,9 @@ overrides:
   # gate until 2026-12-26 21:29 UTC: raise it with the next release.
   # 2026-12-26 (nest-server 12.24.0): raised 11.0.23 -> 11.0.25, key with it (GHSA-p9q2-3w37-w9wr). 11.0.25 cleared the
   # release-age gate on 2026-12-26 21:29 UTC.
-  'minimatch@>=11.0.0 <11.0.25': 11.0.25
+  # 2026-12-28 (nest-server 12.24.1): raised 11.0.25 -> 11.0.27, key with it, as nest-server did. No advisory covers
+  # 11.0.25; the old key held every `^11` consumer two releases back.
+  'minimatch@>=11.0.0 <11.0.27': 11.0.27
 
   # REMOVED 2026-12-23 (nest-server 12.20.0): 'i18next@>=26.0.0 <26.7.2': 26.7.2 (added 2026-11-19 for
   # GHSA-5jr9-983r-c8x4 and GHSA-6jcc-5g8w-32mx) and 'css-what@<8.1.0': 8.1.0 (added 2026-12-10 for GHSA-4x64-245j-54h4,
@@ -1152,10 +1154,10 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
-  # 2026-12-26 (nest-server 12.23.0, security fix): GHSA-7pv9-32cg-2c45 (high), nodemailer 3.0.0 to 11.3.0: an SMTP
-  # connection URL can run a command; nest-server pins the fixed 11.3.1. Remove once it clears the release-age gate
-  # (2026-12-27 09:48 UTC).
-  - 'nodemailer@11.3.1'
+  # 2026-12-28 (nest-server 12.24.1, security fix): GHSA-66j7-cqp9-q65m (medium, nodemailer <= 11.4.0: with a `service`
+  # preset the password can be read by hiding STARTTLS) and GHSA-vjpc-3v99-w874 (medium); nest-server pins the fixed
+  # 11.4.1. Remove once it clears the release-age gate (2026-12-28 04:52 UTC).
+  - 'nodemailer@11.4.1'
   # 2026-12-26: removed '@tus/file-store@2.1.4', '@tus/server@2.4.9' and '@tus/utils@0.7.5' (added 2026-12-25, security
   # fix): they cleared the release-age gate on 2026-12-26 08:54 UTC, so the entries were inert.
   # 2026-12-25: removed '@tus/server@2.4.8' and '@tus/utils@0.7.4' (added the same day with nest-server 12.22.0, security

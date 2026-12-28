@@ -206,7 +206,7 @@ docker build --build-arg API_DIR=projects/api -t api .
 2. **builder** (build platform): compiles TypeScript
 3. **prod-deps** (build platform, next to the build): installs the production dependencies for the target
    platform (`--os=linux --cpu=<amd64|arm64> --libc=musl`); bcrypt comes from its prebuilt binary
-4. **runner** (target platform): minimal Alpine image, non-root user, checks that bcrypt loads, runs migrations on
+4. **runner** (target platform): minimal Alpine image, non-root user, checks that bcrypt and sharp load, runs migrations on
    startup
 
 Only the runner runs on the target platform, so a multi-arch build, or `docker build --platform linux/amd64` on an

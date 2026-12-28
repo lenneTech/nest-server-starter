@@ -126,6 +126,13 @@ describe('dev runner heap configuration (nodemon.json)', () => {
 describe('compression (src/main.ts)', () => {
   const mainSource = readSourceWithoutComments('src/main.ts');
 
+  it('is switched by the configuration and registered on the server', () => {
+    // `compression: true` in config.env.ts (every env, see config.env.spec.ts) does nothing by itself:
+    // the middleware is registered here, and a response without it is correct, just larger.
+    expect(mainSource).toMatch(/if \(envConfig\.compression\) \{/);
+    expect(mainSource).toMatch(/server\.use\(compression\(/);
+  });
+
   it('compresses only compressible content types, not every response', () => {
     // `filter: () => true` gzipped JPEG, PNG, PDF and ZIP downloads, which are compressed already:
     // CPU per download for nothing, and it adds up under many parallel downloads. The package's own

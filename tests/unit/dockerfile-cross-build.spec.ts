@@ -13,7 +13,7 @@
  *   2. the stage the runner takes node_modules from installs for the target platform, musl
  *      included, with install scripts off, copying from the store of the layer below,
  *   3. nothing is compiled: no `pnpm rebuild`, no python3/make/g++,
- *   4. the runner checks that bcrypt loads,
+ *   4. the runner checks that bcrypt loads and that sharp converts an image,
  *   5. FUNCTIONAL: the TARGETARCH mapping gives pnpm's cpu names and refuses any other
  *      architecture (not on Windows: it runs the Dockerfile's shell snippet with `sh`).
  */
@@ -91,6 +91,12 @@ describe('Dockerfile cross-build (install and build on the build platform, runne
     expect(runner.body).toContain("r('bcrypt').hashSync('probe',4)");
     // The check runs after node_modules arrived and before the image drops to the unprivileged user.
     const check = runner.body.indexOf("r('bcrypt')");
+    expect(check).toBeGreaterThan(runner.body.indexOf('/app/deploy/node_modules'));
+    expect(check).toBeLessThan(runner.body.indexOf('USER nodejs'));
+  });
+
+  it('fails the build when sharp does not convert an image in the runner', () => {
+    const check = runner.body.indexOf("r('sharp')(");
     expect(check).toBeGreaterThan(runner.body.indexOf('/app/deploy/node_modules'));
     expect(check).toBeLessThan(runner.body.indexOf('USER nodejs'));
   });

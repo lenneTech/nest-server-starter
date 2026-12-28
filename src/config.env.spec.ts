@@ -743,6 +743,22 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
   });
 
   /*
+   * Nothing in front of a deployed API may be relied on to compress its answers, so the API does it itself. An env that
+   * loses the setting still answers correctly, only slower and larger, which no other test notices.
+   */
+  describe('compression', () => {
+    it.each(['local', 'e2e', 'ci'])('%s compresses its responses', async (env) => {
+      const { default: resolved } = await load(env);
+      expect(resolved.compression).toBe(true);
+    });
+
+    it.each(DEPLOYED)('%s compresses its responses', async (env) => {
+      const { default: resolved } = await load(env, COMPLETE);
+      expect(resolved.compression).toBe(true);
+    });
+  });
+
+  /*
    * Better-Auth's JWT plugin as nest-server switches it for the configuration this file resolves (12.16.0+): off while
    * cookies are on, so the app signs in through the httpOnly session cookie alone; on when cookies are off
    * (NSC__COOKIES=false), because the lt web clients keep only a JWT, never the session token. An explicit

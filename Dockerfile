@@ -187,6 +187,10 @@ COPY --chown=nodejs:nodejs --chmod=755 ./${API_DIR}/docker-entrypoint.sh /app/do
 # mode, from the project in vendor mode (where it is a dependency of the project itself).
 RUN node -e "const fs=require('node:fs');const {createRequire}=require('node:module');const ns='/app/node_modules/@lenne.tech/nest-server';const r=createRequire(fs.existsSync(ns)?fs.realpathSync(ns)+'/package.json':'/app/package.json');r('bcrypt').hashSync('probe',4);console.log('bcrypt loads: '+r.resolve('bcrypt'))"
 
+# The same for sharp (`file.imageVariants` in config.env.ts), as long as the project depends on it. Without this check
+# nothing fails: the API logs one error and delivers every image in its original size.
+RUN node -e "const {createRequire}=require('node:module');const r=createRequire('/app/package.json');if(r('/app/package.json').dependencies?.sharp){r('sharp')({create:{width:8,height:8,channels:3,background:'red'}}).webp().toBuffer().then((b)=>console.log('sharp loads: '+b.length+' bytes of WebP'))}"
+
 USER nodejs
 EXPOSE 3000
 

@@ -110,8 +110,14 @@ const PROJECT_HEALTH_CHECK = { configs: { database: { enabled: true } }, enabled
  * a same-site request (cookies are enabled here, and `lt dev up` serves app and
  * API as siblings under one registrable domain). A Bearer-only frontend has to
  * fetch such URLs programmatically and build an object URL.
+ *
+ * `imageVariants` (nest-server 12.24.1+): both routes answer `?w=640` with the image as WebP, at most that many pixels
+ * wide (160, 320, 640, 960, 1280 or 1920; any other width is a 400). The rights are decided first, exactly as without
+ * `w`. Use it in every `<img srcset>`: originals are usually the biggest brake of a page. It needs the package `sharp`;
+ * without it, or for an image that cannot be converted, the stored file is delivered. Off per deployment:
+ * NSC__FILE__IMAGE_VARIANTS=false.
  */
-const PROJECT_FILE = { downloadRoles: [RoleEnum.S_USER] };
+const PROJECT_FILE = { downloadRoles: [RoleEnum.S_USER], imageVariants: true };
 
 /**
  * Route roles (nest-server 12.17.0+), SHARED by `localConfig()` and `deployedConfig()`.
