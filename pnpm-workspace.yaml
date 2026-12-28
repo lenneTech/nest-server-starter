@@ -1146,10 +1146,8 @@ allowBuilds:
 # ---------------------------------------------------------------------------
 minimumReleaseAgeExclude:
   - '@lenne.tech/nest-server'
-  # 2026-12-28 (nest-server 11.51.1, security fix): GHSA-66j7-cqp9-q65m (medium, nodemailer <= 11.4.0: with a `service`
-  # preset the password can be read by hiding STARTTLS) and GHSA-vjpc-3v99-w874 (medium); nest-server pins the fixed
-  # 11.4.1. Remove once it clears the release-age gate (2026-12-28 04:52 UTC).
-  - 'nodemailer@11.4.1'
+  # 2026-12-28: removed 'nodemailer@11.4.1' (added the same day with nest-server 11.51.1, security fix): it cleared the
+  # release-age gate on 2026-12-28 04:52 UTC, so the entry was inert.
   # 2026-12-26: removed '@tus/file-store@2.1.4', '@tus/server@2.4.9' and '@tus/utils@0.7.5' (added 2026-12-25, security
   # fix): they cleared the release-age gate on 2026-12-26 08:54 UTC, so the entries were inert.
   # 2026-12-25: removed '@tus/server@2.4.8' and '@tus/utils@0.7.4' (added the same day with nest-server 11.49.1, security

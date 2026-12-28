@@ -26,6 +26,10 @@ on:
   pull_request:
     branches: [main]
 
+# The tests only read the repository
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Check
@@ -50,7 +54,7 @@ jobs:
         # `packageManager` field. Deliberately NOT corepack — Node >= 25 no longer
         # ships it, and pnpm follows the field itself (managePackageManagerVersions).
         # Passing `version:` here would be a second pin that can drift from the first.
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v6
@@ -68,9 +72,14 @@ jobs:
       # an externally provided `NSC__MONGOOSE__URI`, which is what a service container
       # is. Adding containers "to be safe" would buy nothing and cost every run.
       - name: Start MongoDB
-        uses: supercharge/mongodb-github-action@1.12.1
-        with:
-          mongodb-version: ${{ matrix.mongodb-version }}
+        run: |
+          docker run -d --name ci-mongo -p 27017:27017 "mongo:${{ matrix.mongodb-version }}"
+          for i in $(seq 30); do
+            docker exec ci-mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          docker logs ci-mongo
+          exit 1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -122,7 +131,7 @@ jobs:
 
       - name: Install pnpm
         if: ${{ !cancelled() }}
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # Same runtime as the Linux job, so a difference between the two is Windows.
       - name: Use Node.js 24.x

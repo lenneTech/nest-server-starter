@@ -549,7 +549,7 @@ function localConfig(
       passwordResetLink: '/auth/reset-password?token={token}',
       smtp: {
         auth: { pass: '', user: '' },
-        host: process.env.SMTP_HOST || 'mailhog.lenne.tech',
+        host: process.env.SMTP_HOST || 'localhost',
         // No SMTP host configured? → write mails as JSON to stdout (safe for tests)
         jsonTransport: !process.env.SMTP_HOST || undefined,
         port: parseInt(process.env.SMTP_PORT || '1025', 10),
