@@ -1,0 +1,26 @@
+# Keeps the pinned commits of the GitHub Actions current: one grouped pull request a month, releases at least 7 days old.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  # Maintenance line: Dependabot reads this file from the default branch only. Remove the entry when the line ends.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: release/11.x
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'
