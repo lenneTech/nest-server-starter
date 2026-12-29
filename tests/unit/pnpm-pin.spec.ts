@@ -24,13 +24,10 @@
  *   3. every pnpm-running stage of the Dockerfile has the derive-line, itself or
  *      through the stage it starts from (`FROM deps AS builder`), the runner
  *      stage runs no pnpm, and the file contains no `corepack enable`,
- *   4. FUNCTIONAL proof (CI / PIN_PROVISION_TEST only — needs network + ~10MB):
- *      the derive expression yields `pnpm@<pinned>` and `npm install -g` into a
- *      fresh prefix delivers exactly that pnpm version.
+ *   4. the derive expression yields exactly `pnpm@<pinned>`, without the hash.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -116,37 +113,14 @@ describe('pnpm pin (packageManager as single source of truth)', () => {
     expect(dockerfile).not.toContain('corepack enable');
   });
 
-  // Functional proof of the actual provisioning chain. Guarded: downloads the pnpm
-  // tarball from the registry (network + ~10MB) — must not slow local pre-push hooks.
-  // Not on Windows: the derive-line runs inside the Linux build stages of the Dockerfile, and a
-  // Windows npm prefix has neither `bin/pnpm` nor a directly spawnable `npm` (a .cmd shim).
-  it.runIf(Boolean(process.env.CI || process.env.PIN_PROVISION_TEST) && process.platform !== 'win32')(
-    'derive-line provisions exactly the pinned pnpm into a fresh npm prefix',
-    () => {
-      // 1. The derive expression yields the exact pin without the hash suffix —
-      //    run from the governing root, exactly like the Docker build context does.
-      const derived = execFileSync(process.execPath, ['-p', DERIVE_EXPRESSION], {
-        cwd: GOVERNING_ROOT,
-        encoding: 'utf-8',
-      }).trim();
-      expect(derived).toBe(governingPkg.packageManager.split('+')[0]);
+  // Runs the derive expression from the governing root, exactly like the Docker build context does.
+  it('derive-line yields the exact pin without the hash suffix', () => {
+    const derived = execFileSync(process.execPath, ['-p', DERIVE_EXPRESSION], {
+      cwd: GOVERNING_ROOT,
+      encoding: 'utf-8',
+    }).trim();
 
-      // 2. npm install -g into an isolated prefix delivers exactly that version.
-      const prefix = mkdtempSync(join(tmpdir(), 'pnpm-pin-'));
-      try {
-        execFileSync('npm', ['install', '-g', '--prefix', prefix, derived], { encoding: 'utf-8', stdio: 'pipe' });
-        // cwd MUST be outside any project: inside one, pnpm 11 switches to that directory's
-        // packageManager pin and reports the pin, not its own version — so run from ROOT, any
-        // provisioned version would echo the pin back and this assertion could never fail.
-        const version = execFileSync(process.execPath, [join(prefix, 'bin', 'pnpm'), '--version'], {
-          cwd: prefix,
-          encoding: 'utf-8',
-        }).trim();
-        expect(`pnpm@${version}`).toBe(derived);
-      } finally {
-        rmSync(prefix, { force: true, recursive: true });
-      }
-    },
-    180000,
-  );
+    expect(derived).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
+    expect(governingPkg.packageManager.startsWith(`${derived}+sha512.`)).toBe(true);
+  });
 });

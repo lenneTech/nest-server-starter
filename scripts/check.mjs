@@ -165,17 +165,24 @@ function sumMatches(clean, re) {
   }
   return total;
 }
-function parseVitest(out) {
+export function parseVitest(out) {
   const clean = stripAnsi(out);
   const passed = sumMatches(clean, /Tests\s+(?:\d+\s+failed[^\n]*?)?(\d+)\s+passed/gi);
   const files = sumMatches(clean, /Test Files\s+(?:\d+\s+failed[^\n]*?)?(\d+)\s+passed/gi);
   const failed = sumMatches(clean, /Tests\s+(\d+)\s+failed/gi);
+  // Only the summary line: vitest also prints `(2 tests | 2 skipped)` for a skipped file.
+  const skipped = sumMatches(clean, /Tests\s+(?:\d+[^\n|]*\|\s*)*(\d+)\s+skipped/g);
   if (passed == null && files == null) return null;
   return {
     failed: failed ?? 0,
     files,
     passed,
+    skipped: skipped ?? 0,
   };
+}
+// A skipped test did not run, so a green report names it instead of leaving it out.
+export function testCountText({ passed, skipped }) {
+  return `${passed} passed${skipped > 0 ? `${C.dim(" · ")}${C.yellow(`${skipped} skipped`)}` : ""}`;
 }
 function parseLint(out) {
   const clean = stripAnsi(out);
@@ -1060,7 +1067,8 @@ function renderVulnLine(counts, ignored = 0) {
 function metricSuffix(r) {
   if (r.kind === "test" && r.tests?.passed != null) {
     const failed = r.tests.failed ? C.red(` / ${r.tests.failed} failed`) : "";
-    return `  ${C.dim(`${r.tests.passed} passed${r.tests.files != null ? ` / ${r.tests.files} files` : ""}`)}${failed}`;
+    const skipped = r.tests.skipped ? C.yellow(` / ${r.tests.skipped} skipped`) : "";
+    return `  ${C.dim(`${r.tests.passed} passed${r.tests.files != null ? ` / ${r.tests.files} files` : ""}`)}${skipped}${failed}`;
   }
   if (r.kind === "lint" && r.lint) {
     return r.lint.warnings > 0
@@ -1089,6 +1097,7 @@ function report(started, results) {
   const unit = tests.find((r) => r.project?.includes("app"))?.tests;
   const api = tests.find((r) => r.project?.includes("api"))?.tests;
   const totalPassed = tests.reduce((n, r) => n + (r.tests?.passed || 0), 0);
+  const totalSkipped = tests.reduce((n, r) => n + (r.tests?.skipped || 0), 0);
 
   const bar = "═".repeat(52);
   console.log(`\n${C.green(bar)}`);
@@ -1147,21 +1156,21 @@ function report(started, results) {
   if (unit || api) {
     // Monorepo with app and/or api projects → the canonical area breakdown.
     console.log(
-      `  ${"Unit (app)".padEnd(18)}${unit?.passed != null ? `${unit.passed} passed` : C.dim("—")}`,
+      `  ${"Unit (app)".padEnd(18)}${unit?.passed != null ? testCountText(unit) : C.dim("—")}`,
     );
     console.log(
-      `  ${"API (api)".padEnd(18)}${api?.passed != null ? `${api.passed} passed` : C.dim("—")}`,
+      `  ${"API (api)".padEnd(18)}${api?.passed != null ? testCountText(api) : C.dim("—")}`,
     );
     console.log(`  ${"Playwright".padEnd(18)}${C.dim("— (run via `lt dev test` / CI)")}`);
   } else {
     // Single-package repo → one line per test-bearing project.
     for (const r of tests)
       console.log(
-        `  ${shortRel(r.project).padEnd(18)}${r.tests?.passed != null ? `${r.tests.passed} passed` : C.dim("—")}`,
+        `  ${shortRel(r.project).padEnd(18)}${r.tests?.passed != null ? testCountText(r.tests) : C.dim("—")}`,
       );
     if (tests.length === 0) console.log(`  ${C.dim("no test step")}`);
   }
-  console.log(`  ${C.bold("Total".padEnd(18))}${C.bold(`${totalPassed} passed`)}`);
+  console.log(`  ${C.bold("Total".padEnd(18))}${C.bold(testCountText({ passed: totalPassed, skipped: totalSkipped }))}`);
 
   console.log(`\n${C.green("All checks passed.")}\n`);
 }
