@@ -50,7 +50,7 @@ jobs:
 
     steps:
       - name: Git checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Tags are needed to answer "does this one already exist?". Without full
           # depth the check silently says "no" and the push then fails on a tag that
