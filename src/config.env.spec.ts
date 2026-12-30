@@ -440,6 +440,32 @@ describe('config.env.ts — fail-fast for deployed envs', () => {
     });
   });
 
+  /*
+   * Since nest-server 11.53.0 a deployment that limits per client IP refuses to start while `trustProxy` is
+   * undecided, and with NODE_ENV=production Better-Auth always limits. Without the value in deployedConfig() no
+   * production stage of a generated project would start, and no other test here boots one.
+   */
+  describe('trust proxy', () => {
+    it.each(['local', 'e2e', 'ci'])('%s leaves it unset', async (env) => {
+      const { default: resolved } = await load(env);
+      expect(resolved.trustProxy).toBeUndefined();
+    });
+
+    it.each(DEPLOYED)('%s trusts one reverse proxy', async (env) => {
+      const { default: resolved } = await load(env, COMPLETE);
+      expect(resolved.trustProxy).toBe(1);
+    });
+
+    it.each([
+      ['false', false],
+      ['2', 2],
+      ['loopback, 10.0.0.0/8', 'loopback, 10.0.0.0/8'],
+    ])('NSC__TRUST_PROXY=%s replaces it in production', async (value, expected) => {
+      const { default: resolved } = await load('production', { ...COMPLETE, NSC__TRUST_PROXY: value });
+      expect(resolved.trustProxy).toStrictEqual(expected);
+    });
+  });
+
   describe('API documentation (nest-server 11.45.0)', () => {
     it.each(['local', 'e2e', 'ci'])('%s serves it', async (env) => {
       const { default: resolved } = await load(env);

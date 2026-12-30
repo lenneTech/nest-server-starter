@@ -175,11 +175,12 @@ auditConfig:
     # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
     # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
     - GHSA-c859-jr93-m5j4
+  # 2026-12-30 (nest-server 11.53.0): nodemon left both minimatch declarations, 3.1.15 requests minimatch 11.
   unusableFixConsumers:
-    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.2 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.1'
+    GHSA-g3hv-75wg-m249: '@swc/cli@0.8.2 + glob@13.0.6 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
-    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.2 + glob@13.0.6 + nodemon@3.1.14 cannot use 11.0.8'
+    GHSA-c859-jr93-m5j4: '@swc/cli@0.8.2 + glob@13.0.6 cannot use 11.0.8'
 
 # pnpm 11 configuration
 #
@@ -731,7 +732,11 @@ overrides:
   # release-age gate on 2026-12-26 21:29 UTC.
   # 2026-12-28 (nest-server 11.51.1): raised 11.0.25 -> 11.0.27, key with it, as nest-server did. No advisory covers
   # 11.0.25; the old key held every `^11` consumer two releases back.
-  'minimatch@>=11.0.0 <11.0.27': 11.0.27
+  # 2026-12-30 (nest-server 11.53.0): raised 11.0.27 -> 11.0.30, key with it, as nest-server did: the newest 11.0.x past the
+  # release-age gate. GHSA-j45f-28x4-x885 (low, 11.0.0 to 11.0.30: a crafted pattern blocks the process; a repository
+  # advisory only) needs 11.0.31, still inside the gate: raise it with the next release. Nothing here takes a pattern
+  # from outside.
+  'minimatch@>=11.0.0 <11.0.30': 11.0.30
 
   # Security: postcss <=8.5.17 (GHSA-r28c-9q8g-f849, high), patched >=8.5.18.
   # Dev/test only: the dominant path is this project's own `vitest` devDependency

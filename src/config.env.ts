@@ -303,8 +303,9 @@ function deployedConfig(
       // keeping such a flow alive is how sign-up stays open for everybody.
       //
       // Route-level limiter for all /iam/* endpoints. Presence of the object enables it — an
-      // explicit `enabled: false` pre-configures without switching it on. Set `trustProxy` (below)
-      // whenever you turn this on behind a reverse proxy, or every client shares one bucket.
+      // explicit `enabled: false` pre-configures without switching it on. It counts per client IP,
+      // which `trustProxy: 1` (below) resolves behind one reverse proxy. With another setup, correct
+      // that value, or every client shares one bucket.
       //
       // Switchable from the environment, like `trustProxy`: no template can know the right
       // numbers, but an operator should not have to edit TypeScript to turn the limiter on. The
@@ -444,29 +445,23 @@ function deployedConfig(
     // frontend sends as X-System-Setup-Token. Both are documented in .env.example.
     templates: PROJECT_TEMPLATES,
     tus: PROJECT_TUS,
-    // Express `trust proxy`, passed through by CoreModule (nest-server 11.33.0+).
-    // Deliberately UNSET here, because the correct value is the number of proxies
-    // that actually sit in front of THIS deployment and no template can know it.
+    // Express `trust proxy`, passed through by CoreModule (nest-server 11.33.0+): how many proxy hops in front
+    // of the API Express trusts when it reads the client address (`request.ip`) from X-Forwarded-For.
     //
-    // Set it as soon as ANYTHING in the deployment keys on `request.ip` behind a reverse proxy
-    // (Caddy, nginx, a Kubernetes ingress, a cloud LB) — without this it resolves to the PROXY
-    // for every request, so every client shares one bucket and the limit throttles all of them
-    // at once. That covers the framework limiters `auth.rateLimit` / `betterAuth.rateLimit`, and
-    // equally a limiter the project writes itself in one of its own controllers.
+    // 1, because the deployments this template is built for have exactly one reverse proxy in front of the API.
+    // Everything that counts per client keys on `request.ip`: the framework limiters `auth.rateLimit` /
+    // `betterAuth.rateLimit`, Better-Auth's own rate limit (on with NODE_ENV=production), and a limiter the project
+    // writes in one of its own controllers. Unset, every request resolves to the PROXY, all clients share one
+    // bucket, and the limit throttles all of them at once. Since nest-server 11.53.0 a deployment that limits per
+    // client IP therefore refuses to start while this is undecided.
     //
-    // The boot warning only covers the first kind: it fires when a FRAMEWORK limiter is on and
-    // the value is unset, because that is all the framework can see. A project whose only
-    // limiter is its own gets no warning at all — so adding one is a reason to come back here.
-    // Observed in a consumer project (DEV-3411): a hand-written limiter on a public endpoint
-    // counted five wrong access codes per minute, keyed on `request.ip`, and behind Traefik all
-    // customers of one document therefore shared a single budget. Five wrong guesses by anybody
-    // locked out the real customer, and a stranger who only knew the link could keep them out
-    // indefinitely without ever having the code. The only hint was a runtime warning from
-    // `express-rate-limit` itself, in the container log.
-    //   trustProxy: 1,      // exactly one reverse proxy in front of the app
-    //   trustProxy: 2,      // a reverse proxy behind a CDN
-    //   trustProxy: false,  // nothing proxies us — states it explicitly, silences the warning
-    // NEVER `true` on a public deployment: it trusts whatever the client sent.
+    // A deployment with another setup overrides it with NSC__TRUST_PROXY (.env.example), which the environment
+    // merges over this block:
+    //   NSC__TRUST_PROXY=false  nothing proxies the API, clients connect to it directly
+    //   NSC__TRUST_PROXY=2      a CDN or load balancer sits in front of the reverse proxy
+    // NEVER `true`: it trusts whatever the client wrote, so every caller picks its own bucket. Trusting more hops
+    // than exist is the same bypass; trusting fewer puts every client behind the outermost proxy into one bucket.
+    trustProxy: 1,
     //
     // Graceful-shutdown delay in ms (nest-server 11.33.0+), default 0 = off.
     // `installGracefulShutdown()` in main.ts waits this long IN THE SIGTERM/SIGINT
