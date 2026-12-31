@@ -21,7 +21,7 @@ overrides:
   brace-expansion@<1.1.22: 1.1.22
   brace-expansion@>=2.0.0 <2.1.8: 2.1.8
   minimatch@>=9.0.0 <10.2.6: 10.2.6
-  minimatch@>=11.0.0 <11.0.30: 11.0.30
+  minimatch@>=11.0.0 <11.0.31: 11.0.31
   form-data@<4.0.7: 4.0.7
   js-yaml@<4.3.3: 4.3.3
   js-yaml@>=5.0.0 <5.5.0: 5.5.0
@@ -42,10 +42,10 @@ importers:
         version: 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/passkey':
         specifier: 1.7.32
-        version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
+        version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 12.25.0
-        version: 12.25.0(5b1f5f40d30e0301868fd92be3b1cc96)
+        specifier: 12.25.1
+        version: 12.25.1(630e7747e3e278ff0e66e256e9f04ee3)
       '@nestjs/common':
         specifier: 12.8.0
         version: 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -57,7 +57,7 @@ importers:
         version: 14.3.2(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(graphql@16.16.0)(reflect-metadata@0.2.2)(ts-morph@28.0.0)(typescript@6.0.3)
       '@nestjs/mongoose':
         specifier: 12.0.3
-        version: 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2)
+        version: 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
       '@nestjs/platform-express':
         specifier: 12.8.0
         version: 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -69,7 +69,7 @@ importers:
         version: 12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3)
       better-auth:
         specifier: 1.7.32
-        version: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2)
+        version: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2)
       class-validator:
         specifier: 0.15.1
         version: 0.15.1
@@ -89,11 +89,11 @@ importers:
         specifier: 3.1.0
         version: 3.1.0(graphql@16.16.0)
       mongodb:
-        specifier: 7.9.1
-        version: 7.9.1
+        specifier: 7.10.1
+        version: 7.10.1
       mongoose:
-        specifier: 9.13.7
-        version: 9.13.7
+        specifier: 9.14.1
+        version: 9.14.1
       multer:
         specifier: 2.5.0
         version: 2.5.0
@@ -105,7 +105,7 @@ importers:
         version: 0.35.6(@types/node@26.6.12)
       typeorm:
         specifier: 1.1.4
-        version: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0)
+        version: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0)
     devDependencies:
       '@nestjs/cli':
         specifier: 12.1.0
@@ -780,8 +780,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@12.25.0':
-    resolution: {integrity: sha512-hCWK643V0tpsjwVszm5Jsnu6PMRCLETaJRb/+1993U6pzqQ9KuXwbtBPlD/dheQA5KYi0eTSF7u0tvjKBPCRFw==}
+  '@lenne.tech/nest-server@12.25.1':
+    resolution: {integrity: sha512-OFZnNKNhtw8sCFSVGumjv8/CasoNKG2sieCBaSzksei8+8YvaVX3ZKYH3usCyBg85WMjFpcCiNGgJ/r2nkKu1Q==}
     engines: {node: ^22.24.0 || ^24.24.0 || >=26.15.0, pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -1931,12 +1931,12 @@ packages:
     resolution: {integrity: sha512-vPgzF1fxdslr0Dt3xrUMRoDmNMH6k/rVsADboh0n5i/ofHaNHWEOlyQOm56/JL0jjY/vnZCUZcvSg6uXGZ6mpQ==}
     engines: {node: '>=20.19.0'}
 
-  '@tus/server@2.4.13':
-    resolution: {integrity: sha512-McJdh3TPZq95rpf1P6QWEgIr9NCRbVstXv6vHbPoFC219LCJonbwMW7LaUiZpjiPR2/eMqwVItCVwm9mIaiaJg==}
+  '@tus/server@2.4.16':
+    resolution: {integrity: sha512-zLhTo9VTFoQTEjYBdV7JjsPHIwrLspshYH07XGDYNyMHUIyF+ofgjDTK+215drTrTNXE4d/1C+7ZzBlZU7bK6Q==}
     engines: {node: '>=20.19.0'}
 
-  '@tus/utils@0.7.7':
-    resolution: {integrity: sha512-pxobl1cGm1e8MNaa5fqcpa9j/10p37t9ehFm7y8OUtJL7GnsyLXryS4JN/ub5Q4YFvUrHHlLhqvPip7pfbFLfw==}
+  '@tus/utils@0.7.8':
+    resolution: {integrity: sha512-AtgWbNuLkKwAhNkZs8cV4RraTNZ7xbGVSi//hIhbkUjcIZSyIF4oOxrZZ6+vsiq9CvOoJ25qLWU2ZrkmKQJGzQ==}
     engines: {node: '>=20.19.0'}
 
   '@types/body-parser@2.2.0':
@@ -3380,8 +3380,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -3391,8 +3391,8 @@ packages:
     resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@7.9.1:
-    resolution: {integrity: sha512-OWtk/bcf8tx4Qe6lB8OsMksOwGGhC2FH+zl5UNwE+L7uz2VQDhCcnJThAvInEaBrEDaSsUWlMRbuFR4/TjF44w==}
+  mongodb@7.10.1:
+    resolution: {integrity: sha512-U6YbQgk4cW3Rj0JfCK/aIqIYeJiQufvj4IsLPrNY4jNyBCbxkSkkiv+Jy5sEY6lx1iWSgKAbr2yS2EL1gTWOPg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -3418,8 +3418,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@9.13.7:
-    resolution: {integrity: sha512-KnXe/X2uRQb+fYOP5dSMmtoA8TJlv+NIgvHwSvx/qdp2jIypntnYDncfN7MCNml+9Qz/Cy4osYCUXhlg0xjpsw==}
+  mongoose@9.14.1:
+    resolution: {integrity: sha512-KTOc6bcBV8ixKqfJcbOy2uK7E3Ula+FmIQjDUDhsk9jCsAx2BCo9/anxSoBPnPbB+/kUlkWFnox6kqL8xjjHfQ==}
     engines: {node: '>=20.19.0'}
 
   mpath@0.9.0:
@@ -4667,21 +4667,21 @@ snapshots:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
 
-  '@better-auth/mongo-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(mongodb@7.9.1)':
+  '@better-auth/mongo-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(mongodb@7.10.1)':
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
     optionalDependencies:
-      mongodb: 7.9.1
+      mongodb: 7.10.1
 
-  '@better-auth/passkey@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)':
+  '@better-auth/passkey@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)':
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
       '@simplewebauthn/browser': 13.3.0
       '@simplewebauthn/server': 13.3.3
-      better-auth: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2)
+      better-auth: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2)
       better-call: 1.4.6(zod@4.6.7)
       nanostores: 1.5.5
       zod: 4.6.7
@@ -5015,12 +5015,12 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@12.25.0(5b1f5f40d30e0301868fd92be3b1cc96)':
+  '@lenne.tech/nest-server@12.25.1(630e7747e3e278ff0e66e256e9f04ee3)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.16.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.16.0)(supports-color@5.5.0))(express@5.3.0(supports-color@5.5.0))
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
-      '@better-auth/passkey': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
+      '@better-auth/passkey': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@getbrevo/brevo': 6.5.0
       '@modelcontextprotocol/sdk': 1.32.3(supports-color@5.5.0)(zod@4.6.7)
       '@modelcontextprotocol/server': 2.6.0
@@ -5034,13 +5034,13 @@ snapshots:
       '@nestjs/platform-express': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/schedule': 12.0.5(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)
       '@nestjs/swagger': 12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3)
-      '@nestjs/terminus': 12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.13.7)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0))
+      '@nestjs/terminus': 12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))
       '@nestjs/throttler': 6.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(reflect-metadata@0.2.2)
       '@tus/file-store': 2.1.4(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
-      '@tus/server': 2.4.13(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
+      '@tus/server': 2.4.16(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
       '@types/supertest': 7.2.1
       bcrypt: 6.0.0
-      better-auth: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2)
+      better-auth: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2)
       busboy: 1.6.0
       class-transformer: 0.5.1
       class-validator: 0.15.1
@@ -5076,15 +5076,15 @@ snapshots:
       ws: 8.23.4
       yuml-diagram: 1.2.0
     optionalDependencies:
-      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2)
+      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
       '@swc/core': 1.16.32
       ioredis: 5.11.1(supports-color@5.5.0)
       kysely: 0.29.10
-      mongodb: 7.9.1
-      mongoose: 9.13.7
+      mongodb: 7.10.1
+      mongoose: 9.14.1
       pg: 8.23.1
       sharp: 0.35.6(@types/node@26.6.12)
-      typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0)
+      typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0)
     transitivePeerDependencies:
       - '@apollo/gateway'
       - '@apollo/subgraph'
@@ -5254,7 +5254,7 @@ snapshots:
       cli-table3: 0.6.5
       commander: 15.1.0
       jsonc-parser: 3.3.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       node-emoji: 2.2.0
       ora: 9.4.1
       tsconfig-paths: 4.2.0
@@ -5346,11 +5346,11 @@ snapshots:
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
 
-  '@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2)':
+  '@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/platform-express@12.8.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      mongoose: 9.13.7
+      mongoose: 9.14.1
       rxjs: 7.8.2
 
   '@nestjs/passport@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(passport@0.7.0)':
@@ -5405,17 +5405,17 @@ snapshots:
       class-validator: 0.15.1
       typescript: 6.0.3
 
-  '@nestjs/terminus@12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.13.7)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0))':
+  '@nestjs/terminus@12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))':
     dependencies:
       '@nestjs/common': 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/platform-express@12.8.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
-      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.13.7)(rxjs@7.8.2)
+      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
       '@nestjs/swagger': 12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3)
-      mongoose: 9.13.7
-      typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0)
+      mongoose: 9.14.1
+      typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0)
 
   '@nestjs/testing@12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/platform-express@12.8.0)':
     dependencies:
@@ -5902,13 +5902,13 @@ snapshots:
 
   '@ts-morph/common@0.29.1':
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
   '@tus/file-store@2.1.4(@opentelemetry/api@1.9.1)(supports-color@5.5.0)':
     dependencies:
-      '@tus/utils': 0.7.7
+      '@tus/utils': 0.7.8
       debug: 4.4.3(supports-color@5.5.0)
     optionalDependencies:
       '@redis/client': 5.12.5(@opentelemetry/api@1.9.1)
@@ -5917,9 +5917,9 @@ snapshots:
       - '@opentelemetry/api'
       - supports-color
 
-  '@tus/server@2.4.13(@opentelemetry/api@1.9.1)(supports-color@5.5.0)':
+  '@tus/server@2.4.16(@opentelemetry/api@1.9.1)(supports-color@5.5.0)':
     dependencies:
-      '@tus/utils': 0.7.7
+      '@tus/utils': 0.7.8
       debug: 4.4.3(supports-color@5.5.0)
       lodash.throttle: 4.1.1
       srvx: 0.11.22
@@ -5931,7 +5931,7 @@ snapshots:
       - '@opentelemetry/api'
       - supports-color
 
-  '@tus/utils@0.7.7': {}
+  '@tus/utils@0.7.8': {}
 
   '@types/body-parser@2.2.0':
     dependencies:
@@ -6264,13 +6264,13 @@ snapshots:
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4
 
-  better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.9.1)(pg@8.23.1)(vitest@5.1.2):
+  better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
       '@better-auth/kysely-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.10)
       '@better-auth/memory-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
-      '@better-auth/mongo-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(mongodb@7.9.1)
+      '@better-auth/mongo-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(mongodb@7.10.1)
       '@better-auth/prisma-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
       '@better-auth/telemetry': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
       '@better-auth/utils': 0.5.3
@@ -6284,7 +6284,7 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      mongodb: 7.9.1
+      mongodb: 7.10.1
       pg: 8.23.1
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12))
     transitivePeerDependencies:
@@ -6880,7 +6880,7 @@ snapshots:
 
   glob@15.0.19:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       path-scurry: 4.1.8
 
   globby@16.2.4:
@@ -7311,7 +7311,7 @@ snapshots:
     dependencies:
       brace-expansion: 5.1.6
 
-  minimatch@11.0.30:
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
@@ -7323,17 +7323,17 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb@7.9.1:
+  mongodb@7.10.1:
     dependencies:
       '@mongodb-js/saslprep': 1.6.7
       bson: 7.4.0
       mongodb-connection-string-url: 7.0.3
 
-  mongoose@9.13.7:
+  mongoose@9.14.1:
     dependencies:
       '@standard-schema/spec': 1.1.0
       kareem: 3.4.1
-      mongodb: 7.9.1
+      mongodb: 7.10.1
       mpath: 0.9.0
       mquery: 6.0.1
       ms: 2.1.3
@@ -7403,7 +7403,7 @@ snapshots:
       chokidar: 3.6.0
       debug: 4.4.3(supports-color@5.5.0)
       ignore-by-default: 1.0.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       pstree.remy: 1.1.8
       semver: 7.8.6
       simple-update-notifier: 2.0.0
@@ -8124,7 +8124,7 @@ snapshots:
       es-errors: 1.3.0
       is-typed-array: 1.1.15
 
-  typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.9.1)(pg@8.23.1)(supports-color@5.5.0):
+  typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0):
     dependencies:
       '@sqltools/formatter': 1.2.5
       ansis: 4.6.1
@@ -8138,7 +8138,7 @@ snapshots:
       yargs: 18.2.1
     optionalDependencies:
       ioredis: 5.11.1(supports-color@5.5.0)
-      mongodb: 7.9.1
+      mongodb: 7.10.1
       pg: 8.23.1
     transitivePeerDependencies:
       - babel-plugin-macros

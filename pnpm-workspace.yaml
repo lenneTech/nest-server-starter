@@ -769,7 +769,9 @@ overrides:
   # release-age gate. GHSA-j45f-28x4-x885 (low, 11.0.0 to 11.0.30: a crafted pattern blocks the process; a repository
   # advisory only) needs 11.0.31, still inside the gate: raise it with the next release. Nothing here takes a pattern
   # from outside.
-  'minimatch@>=11.0.0 <11.0.30': 11.0.30
+  # 2026-12-31 (nest-server 12.25.1): raised 11.0.30 -> 11.0.31, key with it, as nest-server did. It closes
+  # GHSA-j45f-28x4-x885 (low, 11.0.0 to 11.0.30).
+  'minimatch@>=11.0.0 <11.0.31': 11.0.31
 
   # REMOVED 2026-12-23 (nest-server 12.20.0): 'i18next@>=26.0.0 <26.7.2': 26.7.2 (added 2026-11-19 for
   # GHSA-5jr9-983r-c8x4 and GHSA-6jcc-5g8w-32mx) and 'css-what@<8.1.0': 8.1.0 (added 2026-12-10 for GHSA-4x64-245j-54h4,

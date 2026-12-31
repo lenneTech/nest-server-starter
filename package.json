@@ -1,6 +1,6 @@
 {
   "name": "@lenne.tech/nest-server-starter",
-  "version": "12.25.0",
+  "version": "12.25.1",
   "description": "Starter for lenne.Tech Nest Server, on MongoDB (default) or PostgreSQL",
   "keywords": [
     "starter",
@@ -110,7 +110,7 @@
   "dependencies": {
     "@better-auth/core": "1.7.32",
     "@better-auth/passkey": "1.7.32",
-    "@lenne.tech/nest-server": "12.25.0",
+    "@lenne.tech/nest-server": "12.25.1",
     "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",
     "@nestjs/graphql": "14.3.2",
@@ -125,8 +125,8 @@
     "cross-env": "10.1.0",
     "dotenv": "18.0.10",
     "graphql-subscriptions": "3.1.0",
-    "mongodb": "7.9.1",
-    "mongoose": "9.13.7",
+    "mongodb": "7.10.1",
+    "mongoose": "9.14.1",
     "multer": "2.5.0",
     "pg": "8.23.1",
     "sharp": "0.35.6",
