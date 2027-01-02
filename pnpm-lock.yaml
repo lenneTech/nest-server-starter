@@ -21,7 +21,7 @@ overrides:
   brace-expansion@<1.1.22: 1.1.22
   brace-expansion@>=2.0.0 <2.1.8: 2.1.8
   minimatch@>=9.0.0 <10.2.6: 10.2.6
-  minimatch@>=11.0.0 <11.0.31: 11.0.31
+  minimatch@>=11.0.0 <11.0.33: 11.0.33
   form-data@<4.0.7: 4.0.7
   js-yaml@<4.3.3: 4.3.3
   js-yaml@>=5.0.0 <5.5.0: 5.5.0
@@ -44,8 +44,8 @@ importers:
         specifier: 1.7.32
         version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@lenne.tech/nest-server':
-        specifier: 12.25.1
-        version: 12.25.1(630e7747e3e278ff0e66e256e9f04ee3)
+        specifier: 12.25.2
+        version: 12.25.2(70254cd51bc51cfb558474567830c9a0)
       '@nestjs/common':
         specifier: 12.8.0
         version: 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -57,7 +57,7 @@ importers:
         version: 14.3.2(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(graphql@16.16.0)(reflect-metadata@0.2.2)(ts-morph@28.0.0)(typescript@6.0.3)
       '@nestjs/mongoose':
         specifier: 12.0.3
-        version: 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
+        version: 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
         specifier: 12.8.0
         version: 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(rxjs@7.8.2)(supports-color@5.5.0)
@@ -92,8 +92,8 @@ importers:
         specifier: 7.10.1
         version: 7.10.1
       mongoose:
-        specifier: 9.14.1
-        version: 9.14.1
+        specifier: 9.14.2
+        version: 9.14.2
       multer:
         specifier: 2.5.0
         version: 2.5.0
@@ -758,8 +758,8 @@ packages:
   '@ioredis/commands@1.10.0':
     resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
 
-  '@isaacs/nonrecursive-glob-match@1.1.14':
-    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
+  '@isaacs/nonrecursive-glob-match@1.1.15':
+    resolution: {integrity: sha512-k5L4bTNYePBv0vodIwXOLYyhJRHKI+V0imNgqVNZSAPf7m7Lsrt+4LwmiPAUAkFeNl/d5/V9c59S/IPSreedNg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -780,8 +780,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lenne.tech/nest-server@12.25.1':
-    resolution: {integrity: sha512-OFZnNKNhtw8sCFSVGumjv8/CasoNKG2sieCBaSzksei8+8YvaVX3ZKYH3usCyBg85WMjFpcCiNGgJ/r2nkKu1Q==}
+  '@lenne.tech/nest-server@12.25.2':
+    resolution: {integrity: sha512-qYdKCjrqxvKfJ2XnxG2zBEfcQ1du2NYRSQ5zS7qR8toflXPH6bYk7u05apZI7y0hTth5Z0WMkwNG1Fl7IJQVyQ==}
     engines: {node: ^22.24.0 || ^24.24.0 || >=26.15.0, pnpm: ^11.0.0}
     hasBin: true
     peerDependencies:
@@ -1910,8 +1910,8 @@ packages:
   '@swc/counter@0.1.3':
     resolution: {integrity: sha512-e2BR4lsJkkRlKZ/qCHPw9ZaSxc0MVUd7gtbtaB7aMvHeJVYe8sOB8DBZkP2DtISHGSku9sCK6T6cnY0CtXrOCQ==}
 
-  '@swc/types@0.1.28':
-    resolution: {integrity: sha512-V6Mnml8v09QALx6K0elJ7o9K/MkVDtW3t6L+7Ou/JcWtb3xwId2AH4FeOceySd2JaO87IMw4+6vSZxLm34LPbw==}
+  '@swc/types@0.1.29':
+    resolution: {integrity: sha512-iPf1IuvjO6mWt3CNIavBdzWBEIIt5KSjKUsJAqQyycf0i71agXktegDNQEjS3WZmOBqCrl8bi3jXihD2FmUYcg==}
 
   '@tokenizer/inflate@0.4.1':
     resolution: {integrity: sha512-2mAv+8pkG6GIZiF1kNg1jAjh27IDxEPKwdGul3snfztFerfPGI1LjDezZp3i7BElXompqEtPmoPx6c2wgtWsOA==}
@@ -1931,8 +1931,8 @@ packages:
     resolution: {integrity: sha512-vPgzF1fxdslr0Dt3xrUMRoDmNMH6k/rVsADboh0n5i/ofHaNHWEOlyQOm56/JL0jjY/vnZCUZcvSg6uXGZ6mpQ==}
     engines: {node: '>=20.19.0'}
 
-  '@tus/server@2.4.16':
-    resolution: {integrity: sha512-zLhTo9VTFoQTEjYBdV7JjsPHIwrLspshYH07XGDYNyMHUIyF+ofgjDTK+215drTrTNXE4d/1C+7ZzBlZU7bK6Q==}
+  '@tus/server@2.4.18':
+    resolution: {integrity: sha512-Oqswz7vCSi/3ywpDTeSYXog/Rr9qushDbFz3BaRhOctJrPjLuc8x7R4IU9viEDNNh4FeWipKYD5h3RobssV/Dw==}
     engines: {node: '>=20.19.0'}
 
   '@tus/utils@0.7.8':
@@ -2144,8 +2144,8 @@ packages:
     resolution: {integrity: sha512-KwIVkfFfJSSzBmZhDGuTmkhWqTdyB5oNVzzznBJbBZ5bZtHiqSrcugRF0RKJKT4Ss3d7ZrcjnlFVDlQNmtWfWw==}
     engines: {node: '>=14'}
 
-  ansis@4.6.1:
-    resolution: {integrity: sha512-9t65sqMkQmFgnUfOoohPxiS5Smax/Gl/u4QvNCupaKrjsy4w9Xx7/UIiSSePlFsLfYZgjkjOYFcCmXl3+1ReBg==}
+  ansis@4.6.2:
+    resolution: {integrity: sha512-6trINiWJ9ihLLBlRggiE7HRXYA9zHwjHuDiyeP7c6B1epqi5qRISfQ6E8DzVwM/TMl+MiqHIcKllX/SXwmBR4Q==}
     engines: {node: '>=14'}
 
   anymatch@3.1.3:
@@ -2850,8 +2850,8 @@ packages:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
     engines: {node: '>= 6'}
 
-  glob@15.0.19:
-    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
+  glob@15.0.21:
+    resolution: {integrity: sha512-UMX6Kc86y1UWPutrMn4XqfqDsCQMwvZN58FhO9SKYQ4F4Ygj/u6E66XkbGSc2Fgkk8ePiGGqcxHSUhA8GBJceQ==}
     engines: {node: 20 || >=22}
 
   globby@16.2.4:
@@ -2952,16 +2952,16 @@ packages:
     resolution: {integrity: sha512-y5jx4isTOKEC5Hu1lswc+IxytGlqDmwF1qJtk9qIS8l1KVxuHO5g522UfmErt1H2pMcH/xq+KiFQUB8aVWIABA==}
     engines: {node: '>=10.19.0'}
 
-  https-proxy-agent@5.0.1:
-    resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
+  https-proxy-agent@5.0.2:
+    resolution: {integrity: sha512-yAXyNsx9X87q1Namyg9a9LYZNUMd6M9wFD5irvg3Too5ISu8s9Is0RUcp862tYBiHme4Pga6hcpkI9AFUxIGyg==}
     engines: {node: '>= 6'}
 
   human-signals@5.0.0:
     resolution: {integrity: sha512-AXcZb6vzzrFAUE61HnN4mpLqd/cSIwNQjtNWR0euPm6y0iqx3G4gOXaIDdtdDwZmhwe82LA6+zinmW4UBWVePQ==}
     engines: {node: '>=16.17.0'}
 
-  iconv-lite@0.7.3:
-    resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
+  iconv-lite@0.7.4:
+    resolution: {integrity: sha512-JIWRI772uq3lLY2dGXobofJrNapseScFiTWtnDpC4PP+QnoFjP6AFx0xgTofV5NWnK8U3ZxapTj7HV6jOumurA==}
     engines: {node: '>=0.10.0'}
 
   ieee754@1.2.1:
@@ -2970,8 +2970,8 @@ packages:
   ignore-by-default@1.0.1:
     resolution: {integrity: sha512-Ius2VYcGNk7T90CppJqcIkS5ooHUZyIQK+ClZfMfMNFEF9VSE73Fq+906u/CWu92x4gzZMWOwfFYckPObzdEbA==}
 
-  ignore@7.0.18:
-    resolution: {integrity: sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==}
+  ignore@7.0.19:
+    resolution: {integrity: sha512-dCpERGuqnM2t8mqY1DeOi3McgAs3IgQvh/VR26Zlh6MAxw8xjhTt3P07W4jSxHltgraoTQ7cGosQpGmvB6by3A==}
     engines: {node: '>= 4'}
 
   inherits@2.0.4:
@@ -3071,8 +3071,8 @@ packages:
   jose@6.3.1:
     resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
-  js-base64@3.9.11:
-    resolution: {integrity: sha512-5reCJYPiIOJl+K3uUO/++s/Rylw+aoMSHur11GZ2vN85gJ0/gYyNxUU6Zi6oKABmrmvJTwpme3Z8pCGLcOVu9A==}
+  js-base64@3.9.12:
+    resolution: {integrity: sha512-6QZK1zm1hRkTzgYmTR9tJ5VJ4VEA42XWiE5/gx0l4VauWaLrGSix8tqTvwYMP3P8ibhE2HlRULGbKLjtgOdiew==}
 
   js-sha256@1.1.0:
     resolution: {integrity: sha512-1RbCPZbbTi4BuTGrbREOz/AvAuLFcKowsALy9LhBrRMmlTMiNSwA1MwcqYbCFfVg6rvbFwJ/qqJlw8aBz3S9oA==}
@@ -3087,8 +3087,8 @@ packages:
   json-bigint@1.0.0:
     resolution: {integrity: sha512-SiPv/8VpZuWbvLSMtTDU8hEfrZWg/mH/nV/b4o0CYbSxu1UIQPLdwKOCIyLQX+VIPO5vrLX3i8qtqFyhdPSUSQ==}
 
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
+  json-schema-traverse@1.1.0:
+    resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
 
   json-schema-typed@8.0.2:
     resolution: {integrity: sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA==}
@@ -3284,8 +3284,8 @@ packages:
     resolution: {integrity: sha512-ozCC6gdQ+glXOQsveKD0YsDy8DSQFjDTz4zyzEHNV5+JP5D62LmfDZ6o1cycFx9ouG940M5dE8C8CTewdj2YWQ==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  lru-cache@11.6.8:
-    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
+  lru-cache@11.6.9:
+    resolution: {integrity: sha512-S9Si6keZAP3+JCmr+SK2GnQlSatozVlPCuiZfo5/afBiDKVBfn1f7m5W2VcAk5IgeztzvsfM7Qe8ndF4f5F+jQ==}
     engines: {node: 20 || >=22}
 
   luxon@3.7.2:
@@ -3295,8 +3295,8 @@ packages:
   magic-string@1.4.1:
     resolution: {integrity: sha512-8lyCu36ErXR0J9uaGKlKQoiLZKmtI63YGLE8G2o9jyRPdr4X47LusSOwgOJOzcVtp81fTAAjxR7BwKz682Jhow==}
 
-  magic-string@1.5.3:
-    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+  magic-string@1.5.4:
+    resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
 
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
@@ -3380,8 +3380,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.31:
-    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
+  minimatch@11.0.33:
+    resolution: {integrity: sha512-c3tJtUdqWVMukGJK5Zuw5Ch4dWm3iUYV6+dnHEiAoXedMbXpXBJiP21ZOiUOlYQmsgvORlVZih5gVlDqGQ0ddw==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -3418,8 +3418,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@9.14.1:
-    resolution: {integrity: sha512-KTOc6bcBV8ixKqfJcbOy2uK7E3Ula+FmIQjDUDhsk9jCsAx2BCo9/anxSoBPnPbB+/kUlkWFnox6kqL8xjjHfQ==}
+  mongoose@9.14.2:
+    resolution: {integrity: sha512-q6TpICaUPyHzcraZywj3ifnvcr5lSOiVP7AqviV7KOK0nVC/0EJhzUc2rz/PxHEjtAQ4o/hrHaSvlMGrbvat5Q==}
     engines: {node: '>=20.19.0'}
 
   mpath@0.9.0:
@@ -3603,8 +3603,9 @@ packages:
     resolution: {integrity: sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==}
     engines: {node: '>= 0.8'}
 
-  passport-jwt@4.0.1:
-    resolution: {integrity: sha512-UCKMDYhNuGOBE9/9Ycuoyh7vP6jpeTp/+sfMJl7nLff/t6dps+iaeE0hhNkKN8/HZHcJ7lCdOyDxHdDoxoSvdQ==}
+  passport-jwt@4.0.2:
+    resolution: {integrity: sha512-ItO4FemfgkNZr94SXVuJwhXOBS5fceilsFKQ9DCMd9onC+wAxOAsJCPvDcSugpS6rWzaT1jXTt6Lwj+scjOzmQ==}
+    engines: {node: '>=12'}
 
   passport-strategy@1.0.0:
     resolution: {integrity: sha512-CB97UUvDKJde2V0KDWWB3lyf6PC3FaZP7YxZ2G8OAtn9p4HI9j9JLP9qjOGZFvyl8uwNT8qM+hGnz/n16NI7oA==}
@@ -4558,7 +4559,7 @@ snapshots:
       finalhandler: 2.1.1(supports-color@5.5.0)
       graphql: 16.16.0
       loglevel: 1.9.2
-      lru-cache: 11.6.8
+      lru-cache: 11.6.9
       negotiator: 1.1.0
       whatwg-mimetype: 4.0.0
     transitivePeerDependencies:
@@ -4584,7 +4585,7 @@ snapshots:
   '@apollo/utils.keyvaluecache@4.0.0':
     dependencies:
       '@apollo/utils.logger': 3.0.0
-      lru-cache: 11.6.8
+      lru-cache: 11.6.9
 
   '@apollo/utils.logger@3.0.0': {}
 
@@ -4903,7 +4904,7 @@ snapshots:
   '@inquirer/external-editor@3.1.2(@types/node@26.6.12)':
     dependencies:
       chardet: 2.2.3
-      iconv-lite: 0.7.3
+      iconv-lite: 0.7.4
     optionalDependencies:
       '@types/node': 26.6.12
 
@@ -4992,7 +4993,7 @@ snapshots:
   '@ioredis/commands@1.10.0':
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.14': {}
+  '@isaacs/nonrecursive-glob-match@1.1.15': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -5015,7 +5016,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lenne.tech/nest-server@12.25.1(630e7747e3e278ff0e66e256e9f04ee3)':
+  '@lenne.tech/nest-server@12.25.2(70254cd51bc51cfb558474567830c9a0)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.16.0)(supports-color@5.5.0)
       '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.16.0)(supports-color@5.5.0))(express@5.3.0(supports-color@5.5.0))
@@ -5034,10 +5035,10 @@ snapshots:
       '@nestjs/platform-express': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/schedule': 12.0.5(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)
       '@nestjs/swagger': 12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3)
-      '@nestjs/terminus': 12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))
+      '@nestjs/terminus': 12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))
       '@nestjs/throttler': 6.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(reflect-metadata@0.2.2)
       '@tus/file-store': 2.1.4(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
-      '@tus/server': 2.4.16(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
+      '@tus/server': 2.4.18(@opentelemetry/api@1.9.1)(supports-color@5.5.0)
       '@types/supertest': 7.2.1
       bcrypt: 6.0.0
       better-auth: 1.7.32(@opentelemetry/api@1.9.1)(mongodb@7.10.1)(pg@8.23.1)(vitest@5.1.2)
@@ -5066,7 +5067,7 @@ snapshots:
       nodemailer: 11.4.1
       object-path: 0.11.8
       passport: 0.7.0
-      passport-jwt: 4.0.1
+      passport-jwt: 4.0.2
       reflect-metadata: 0.2.2
       rfdc: 1.4.1
       rxjs: 7.8.2
@@ -5076,12 +5077,12 @@ snapshots:
       ws: 8.23.4
       yuml-diagram: 1.2.0
     optionalDependencies:
-      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
+      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2)
       '@swc/core': 1.16.32
       ioredis: 5.11.1(supports-color@5.5.0)
       kysely: 0.29.10
       mongodb: 7.10.1
-      mongoose: 9.14.1
+      mongoose: 9.14.2
       pg: 8.23.1
       sharp: 0.35.6(@types/node@26.6.12)
       typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0)
@@ -5254,7 +5255,7 @@ snapshots:
       cli-table3: 0.6.5
       commander: 15.1.0
       jsonc-parser: 3.3.1
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       node-emoji: 2.2.0
       ora: 9.4.1
       tsconfig-paths: 4.2.0
@@ -5346,11 +5347,11 @@ snapshots:
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
 
-  '@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)':
+  '@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/platform-express@12.8.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      mongoose: 9.14.1
+      mongoose: 9.14.2
       rxjs: 7.8.2
 
   '@nestjs/passport@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(passport@0.7.0)':
@@ -5405,16 +5406,16 @@ snapshots:
       class-validator: 0.15.1
       typescript: 6.0.3
 
-  '@nestjs/terminus@12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))':
+  '@nestjs/terminus@12.2.1(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/mongoose@12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2))(@nestjs/swagger@12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3))(mongoose@9.14.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0))':
     dependencies:
       '@nestjs/common': 12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0)
       '@nestjs/core': 12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/platform-express@12.8.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
-      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.1)(rxjs@7.8.2)
+      '@nestjs/mongoose': 12.0.3(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(mongoose@9.14.2)(rxjs@7.8.2)
       '@nestjs/swagger': 12.2.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(typescript@6.0.3)
-      mongoose: 9.14.1
+      mongoose: 9.14.2
       typeorm: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0)
 
   '@nestjs/testing@12.8.0(@nestjs/common@12.8.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@5.5.0))(@nestjs/core@12.8.0)(@nestjs/platform-express@12.8.0)':
@@ -5862,7 +5863,7 @@ snapshots:
   '@swc/core@1.16.32':
     dependencies:
       '@swc/counter': 0.1.3
-      '@swc/types': 0.1.28
+      '@swc/types': 0.1.29
     optionalDependencies:
       '@swc/core-darwin-arm64': 1.16.32
       '@swc/core-darwin-x64': 1.16.32
@@ -5879,7 +5880,7 @@ snapshots:
 
   '@swc/counter@0.1.3': {}
 
-  '@swc/types@0.1.28':
+  '@swc/types@0.1.29':
     dependencies:
       '@swc/counter': 0.1.3
 
@@ -5902,7 +5903,7 @@ snapshots:
 
   '@ts-morph/common@0.29.1':
     dependencies:
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -5917,7 +5918,7 @@ snapshots:
       - '@opentelemetry/api'
       - supports-color
 
-  '@tus/server@2.4.16(@opentelemetry/api@1.9.1)(supports-color@5.5.0)':
+  '@tus/server@2.4.18(@opentelemetry/api@1.9.1)(supports-color@5.5.0)':
     dependencies:
       '@tus/utils': 0.7.8
       debug: 4.4.3(supports-color@5.5.0)
@@ -6068,7 +6069,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
-      magic-string: 1.5.3
+      magic-string: 1.5.4
     optionalDependencies:
       vite: 8.4.6(@types/node@26.6.12)
 
@@ -6190,7 +6191,7 @@ snapshots:
     dependencies:
       fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
+      json-schema-traverse: 1.1.0
       require-from-string: 2.0.2
 
   ansi-regex@5.0.1: {}
@@ -6201,7 +6202,7 @@ snapshots:
 
   ansis@4.5.0: {}
 
-  ansis@4.6.1: {}
+  ansis@4.6.2: {}
 
   anymatch@3.1.3:
     dependencies:
@@ -6246,7 +6247,7 @@ snapshots:
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@5.5.0))
       form-data: 4.0.7
-      https-proxy-agent: 5.0.1(supports-color@5.5.0)
+      https-proxy-agent: 5.0.2(supports-color@5.5.0)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -6320,7 +6321,7 @@ snapshots:
       content-type: 2.1.0
       debug: 4.4.3(supports-color@5.5.0)
       http-errors: 2.0.1
-      iconv-lite: 0.7.3
+      iconv-lite: 0.7.4
       on-finished: 2.4.2
       qs: 6.17.2
       raw-body: 3.0.2
@@ -6878,16 +6879,16 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.19:
+  glob@15.0.21:
     dependencies:
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       path-scurry: 4.1.8
 
   globby@16.2.4:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
       fast-glob: 3.3.3
-      ignore: 7.0.18
+      ignore: 7.0.19
       is-path-inside: 4.0.0
       micromatch: 4.0.8
       slash: 5.1.0
@@ -6980,7 +6981,7 @@ snapshots:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
 
-  https-proxy-agent@5.0.1(supports-color@5.5.0):
+  https-proxy-agent@5.0.2(supports-color@5.5.0):
     dependencies:
       agent-base: 6.0.2(supports-color@5.5.0)
       debug: 4.4.3(supports-color@5.5.0)
@@ -6989,7 +6990,7 @@ snapshots:
 
   human-signals@5.0.0: {}
 
-  iconv-lite@0.7.3:
+  iconv-lite@0.7.4:
     dependencies:
       safer-buffer: 2.1.2
 
@@ -6997,7 +6998,7 @@ snapshots:
 
   ignore-by-default@1.0.1: {}
 
-  ignore@7.0.18: {}
+  ignore@7.0.19: {}
 
   inherits@2.0.4: {}
 
@@ -7070,7 +7071,7 @@ snapshots:
 
   jose@6.3.1: {}
 
-  js-base64@3.9.11: {}
+  js-base64@3.9.12: {}
 
   js-sha256@1.1.0: {}
 
@@ -7084,7 +7085,7 @@ snapshots:
     dependencies:
       bignumber.js: 9.3.1
 
-  json-schema-traverse@1.0.0: {}
+  json-schema-traverse@1.1.0: {}
 
   json-schema-typed@8.0.2: {}
 
@@ -7240,7 +7241,7 @@ snapshots:
 
   lowercase-keys@3.0.0: {}
 
-  lru-cache@11.6.8: {}
+  lru-cache@11.6.9: {}
 
   luxon@3.7.2: {}
 
@@ -7248,7 +7249,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  magic-string@1.5.3:
+  magic-string@1.5.4:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -7311,9 +7312,9 @@ snapshots:
     dependencies:
       brace-expansion: 5.1.6
 
-  minimatch@11.0.31:
+  minimatch@11.0.33:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.14
+      '@isaacs/nonrecursive-glob-match': 1.1.15
       brace-expansion: 5.1.6
 
   minimist@1.2.8: {}
@@ -7329,7 +7330,7 @@ snapshots:
       bson: 7.4.0
       mongodb-connection-string-url: 7.0.3
 
-  mongoose@9.14.1:
+  mongoose@9.14.2:
     dependencies:
       '@standard-schema/spec': 1.1.0
       kareem: 3.4.1
@@ -7403,7 +7404,7 @@ snapshots:
       chokidar: 3.6.0
       debug: 4.4.3(supports-color@5.5.0)
       ignore-by-default: 1.0.1
-      minimatch: 11.0.31
+      minimatch: 11.0.33
       pstree.remy: 1.1.8
       semver: 7.8.6
       simple-update-notifier: 2.0.0
@@ -7530,7 +7531,7 @@ snapshots:
 
   parseurl@1.3.3: {}
 
-  passport-jwt@4.0.1:
+  passport-jwt@4.0.2:
     dependencies:
       jsonwebtoken: 9.0.3
       passport-strategy: 1.0.0
@@ -7662,7 +7663,7 @@ snapshots:
     dependencies:
       bytes: 3.1.2
       http-errors: 2.0.1
-      iconv-lite: 0.7.3
+      iconv-lite: 0.7.4
       unpipe: 1.0.0
 
   readdirp@3.6.0:
@@ -7708,7 +7709,7 @@ snapshots:
 
   rimraf@6.1.7:
     dependencies:
-      glob: 15.0.19
+      glob: 15.0.21
       package-json-from-dist: 1.0.1
 
   rolldown@1.6.0:
@@ -8100,7 +8101,7 @@ snapshots:
       buffer-from: 1.1.2
       combine-errors: 3.0.4
       is-stream: 2.0.1
-      js-base64: 3.9.11
+      js-base64: 3.9.12
       lodash.throttle: 4.1.1
       proper-lockfile: 4.1.2
       url-parse: 1.5.10
@@ -8127,7 +8128,7 @@ snapshots:
   typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(mongodb@7.10.1)(pg@8.23.1)(supports-color@5.5.0):
     dependencies:
       '@sqltools/formatter': 1.2.5
-      ansis: 4.6.1
+      ansis: 4.6.2
       dayjs: 1.11.23
       debug: 4.4.3(supports-color@5.5.0)
       dedent: 1.7.2
@@ -8229,7 +8230,7 @@ snapshots:
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
-      magic-string: 1.5.3
+      magic-string: 1.5.4
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
