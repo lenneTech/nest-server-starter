@@ -175,12 +175,23 @@ auditConfig:
     # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
     # tests/unit/audit-suppression-scope.spec.ts fails once an affected minimatch reaches production.
     - GHSA-c859-jr93-m5j4
+    # ACTIVE since 2027-01-02 on release/11.x (starter 11.53.1), mirroring nest-server 11.53.1 (owner decision of that day).
+    # GHSA-ph72-6qx5-m2gq (glob >= 10.4.0 <= 15.0.4, moderate: ignore patterns under `includeChildMatches: false`) and
+    # GHSA-w4g8-mp59-hhc3 (glob >= 9.2.0 < 15.0.14, low: bypass of ignored children). Fixed only in glob 15.0.5 / 15.0.14;
+    # @nestjs/cli 11.0.24 (the newest 11.x) pins glob 13.0.6 exactly and is the only consumer. The CLI matches the asset
+    # patterns of nest-cli.json, never with `includeChildMatches` and never with request input.
+    # check:overrides fails with RE-TEST once a consumer moves or a second one appears, and
+    # tests/unit/audit-suppression-scope.spec.ts fails once glob reaches production at all.
+    - GHSA-ph72-6qx5-m2gq
+    - GHSA-w4g8-mp59-hhc3
   # 2026-12-30 (nest-server 11.53.0): nodemon left both minimatch declarations, 3.1.15 requests minimatch 11.
   unusableFixConsumers:
     GHSA-g3hv-75wg-m249: '@swc/cli@0.8.2 + glob@13.0.6 cannot use 11.0.1'
     GHSA-3g3m-2fjr-6pw4: '@nestjs/cli@11.0.24 cannot use 13.0.7, 14.0.2'
     GHSA-qxr8-q827-836c: '@nestjs/cli@11.0.24 cannot use 14.0.6'
     GHSA-c859-jr93-m5j4: '@swc/cli@0.8.2 + glob@13.0.6 cannot use 11.0.8'
+    GHSA-ph72-6qx5-m2gq: '@nestjs/cli@11.0.24 cannot use 15.0.5'
+    GHSA-w4g8-mp59-hhc3: '@nestjs/cli@11.0.24 cannot use 15.0.14'
 
 # pnpm 11 configuration
 #
